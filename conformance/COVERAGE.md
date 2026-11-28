@@ -156,7 +156,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | Rule | Spec Reference | Test File(s) | Test Case IDs | Status |
 |---|---|---|---|---|
 | LH propagation R1–R6 | theory.md §1.6.1 | `operant/lh_propagation.json` | 27 cases (14 valid + 13 resolved ASTs) | ✅ |
-| Algebraic equivalences | theory.md §2.2, Theorems 1–8 | `operant/algebra.json` | 25 cases: identity (R1–R5, R10), annihilator (R6–R9), associativity (R13–R17), commutativity, non-distributivity, Repeat decomposition | ✅ |
+| Algebraic equivalences | theory.md §2.2, Theorems 1–8 | `operant/algebra.json` | 24 cases: identity (R1–R4, R10), annihilator (R6–R9), associativity (R13–R17), commutativity, non-distributivity, Repeat decomposition | ✅ |
 | Let-binding expansion | grammar.ebnf §5 | `operant/binding.json` | `let_simple` .. `let_in_second_order_both` (9 cases) | ✅ |
 | Repeat desugaring | theory.md §2.2.3 | `operant/algebra.json` | `repeat_identity`, `repeat_additive_decomposition` | ✅ |
 | Value range constraints | grammar.ebnf §46–§62 | `operant/boundary-values.json` | 54 cases (all atomic/DR/PR/LH/Repeat/FRCO/SecondOrder boundary values) | ✅ |
@@ -505,7 +505,7 @@ These test cases verify that valid inputs do NOT produce false warnings or error
 | `operant/interpolated.json` | 7 | 0 | 0 | 7 |
 | `operant/program.json` | 4 | 0 | 0 | 4 |
 | `operant/reinforcement_delay.json` | 7 | 2 | 1 | 10 |
-| `operant/algebra.json` | 25 | 0 | 0 | 25 |
+| `operant/algebra.json` | 24 | 0 | 0 | 24 |
 | `operant/errors.json` | 0 | 96 | 0 | 96 |
 | `operant/boundary-values.json` | 19 | 35 | 0 | 54 |
 | `operant/warnings.json` | 9 | 0 | 24 | 33 |

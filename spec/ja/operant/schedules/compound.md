@@ -30,7 +30,7 @@ Chain/Tand および Mult/Mix は、同一トポロジー下の弁別あり／�
 
 - **交換性.** `Conc`, `Alt`, `Conj` は交換的である。`Chain`, `Tand`, `Mult`, `Mix` は非交換的である (逐次／交替の順序が意味を持つ)。
 - **結合性.** 7 つすべてが N 項合成に平坦化できる。
-- **単位元.** `Alt(S, EXT) ≡ S`, `Conj(S, CRF) ≡ S`, `Chain(CRF, S) ≡ S`。
+- **単位元.** `Alt(S, EXT) ≡ S`, `Conj(S, CRF) ≡ S`。`Chain` には単位元が無い。CRF のリンクは刺激の変化の前に 1 反応を要するので、`Chain(CRF, S) ≢ S` である。
 - **零元.** `Conj(S, EXT) ≡ EXT`, `Alt(S, CRF) ≡ CRF`。
 - **非分配性.** 括弧付けは構造的に有意であり、分配法則は適用されない。
 

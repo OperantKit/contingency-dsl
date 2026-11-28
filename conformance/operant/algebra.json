@@ -40,12 +40,11 @@
     "theorem": 3
   },
   {
-    "id": "identity_chain_crf",
-    "description": "Chain identity: Chain(CRF, S) ≡ S (Theorem 3, R5)",
+    "id": "chain_crf_not_identity",
+    "description": "CRF is not an identity for Chain: Chain(CRF, S) ≢ S, because the CRF link costs one response before the stimulus change to S (Theorem 3)",
     "lhs": "Chain(CRF, FI60s)",
     "rhs": "FI60s",
-    "relation": "equivalent",
-    "rule": "R5",
+    "relation": "not_equivalent",
     "theorem": 3
   },
 

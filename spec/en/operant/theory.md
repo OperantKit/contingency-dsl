@@ -550,7 +550,9 @@ Informally: no observer can distinguish `S₁` from `S₂` by examining reinforc
 **Theorem 3 (Identity Elements).**
 - `Alt(S, EXT) ≡ S` — EXT is the identity for Alt (never-satisfied OR'd with S is just S).
 - `Conj(S, CRF) ≡ S` — CRF (always satisfied on first response) is the identity for Conj.
-- `Chain(CRF, S) ≡ S` — CRF as initial link is immediately satisfied.
+- `Chain` has no identity element: `Chain(CRF, S) ≢ S` and `Chain(S, CRF) ≢ S`.
+
+*Counterexample (CRF in a chain).* Every link of a chained schedule ends with a change of the discriminative stimulus, so a CRF link requires one response of its own. With one response per second, `FR 5` reinforces responses 5 and 10, whereas `Chain(CRF, FR 5)` and `Chain(FR 5, CRF)` reinforce responses 6 and 12. Likewise, the FI link of `Chain(CRF, FI 10-s)` starts timing only after the CRF response, so its first reinforcement comes later than under `FI 10-s` alone. The outcome sequences differ, so neither rewrite is sound. ∎
 
 **Theorem 4 (Annihilator Elements).**
 - `Conj(S, EXT) ≡ EXT` — if EXT is never satisfied, the conjunction can never be satisfied.
@@ -605,7 +607,6 @@ The following table collects all sound rewrite rules derived from Theorems 1–8
 | R2 | `Alt(EXT, S) → S` | → | 1 | Thm 1 + Thm 3 |
 | R3 | `Conj(S, CRF) → S` | → | 1 | Thm 3 |
 | R4 | `Conj(CRF, S) → S` | → | 1 | Thm 1 + Thm 3 |
-| R5 | `Chain(CRF, S) → S` | → | 1 | Thm 3 |
 | R6 | `Conj(S, EXT) → EXT` | → | 2 | Thm 4 |
 | R7 | `Conj(EXT, S) → EXT` | → | 2 | Thm 1 + Thm 4 |
 | R8 | `Alt(S, CRF) → CRF` | → | 2 | Thm 4 |
@@ -619,7 +620,7 @@ The following table collects all sound rewrite rules derived from Theorems 1–8
 | R16 | `Chain(A, Chain(B, C)) ↔ Chain(A, B, C)` | ↔ | 4 | Thm 2 |
 | R17 | `Tand(A, Tand(B, C)) ↔ Tand(A, B, C)` | ↔ | 4 | Thm 2 |
 
-**Priority** indicates the recommended application order when multiple rules match. Lower numbers are applied first. Rules R1–R12 are *simplifying* (the right-hand side has fewer AST nodes); R13–R17 are *structural* (flattening nested compositions).
+**Priority** indicates the recommended application order when multiple rules match. Lower numbers are applied first. Rules R1–R12 are *simplifying* (the right-hand side has fewer AST nodes); R13–R17 are *structural* (flattening nested compositions). The number R5 is not assigned: `Chain` has no identity element (Theorem 3), so no rule removes a CRF link from a chain.
 
 ### 2.3 Recursive Composition
 

@@ -30,7 +30,7 @@ The full algebra with theorems, proofs, and sound rewrite rules is in `operant/t
 
 - **Commutativity.** `Conc`, `Alt`, `Conj` are commutative. `Chain`, `Tand`, `Mult`, `Mix` are not (sequential/alternation order matters).
 - **Associativity.** All seven flatten to N-ary compositions.
-- **Identities.** `Alt(S, EXT) ≡ S`, `Conj(S, CRF) ≡ S`, `Chain(CRF, S) ≡ S`.
+- **Identities.** `Alt(S, EXT) ≡ S`, `Conj(S, CRF) ≡ S`. `Chain` has none: a CRF link requires one response before the stimulus change, so `Chain(CRF, S) ≢ S`.
 - **Annihilators.** `Conj(S, EXT) ≡ EXT`, `Alt(S, CRF) ≡ CRF`.
 - **Non-distributivity.** Parenthesization is structurally significant; no distribution law applies.
 
