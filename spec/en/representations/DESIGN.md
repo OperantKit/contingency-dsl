@@ -111,6 +111,16 @@ A representation is a coordinate transformation; an annotation is orthogonal
 metadata (§1). Therefore, for every representation conversion `T: Lattice → R`,
 **annotations are preserved across the conversion** — this is taken as an axiom.
 
+### Scope: core conversions only
+
+The law applies to the core conversions (`forward` / `backward`; in T-tau,
+`to_ttau` / `from_ttau`). The approximate conversion layer (§4) is outside
+its scope. In T-tau, `approximate_ttau` takes a bare `Atomic` schedule, and
+its result `TTauApprox` has the fields `T`, `tau`, and `assumption` and no
+annotation field (t-tau.md §7). There is also no backward conversion from
+`TTauApprox` to the lattice: `from_ttau` takes `TTauParams`, and
+`domain="R"` is rejected with `RatioScheduleError` (t-tau.md §3, §5).
+
 ### Formal definition
 
 For any representation conversion `forward` / `backward`, the following two
@@ -201,19 +211,17 @@ output:   TTau(T=10, tau=10) @reinforcer("pellet") @clock(unit="s")
 recovered: FI 10 @reinforcer("pellet") @clock(unit="s")
 ```
 
-Two-layer separation in approximate conversion (Layer 0 + Layer 1):
+Representation metadata in approximate conversion (Layer 1 only):
 
 ```
-input:    FR 5 @reinforcer("pellet")
+input:    FR 5
                 ↓ approximate_ttau(irt=2.0)
 output:   TTauApprox(T=10, tau=10, assumption=IRTAssumption(irt=2.0))
-            @reinforcer("pellet")
-        ↑ Layer 0: annotation preserved
         ↑ Layer 1: assumption is a structural field of TTauApprox
-                ↓ from_ttau(domain="R", distribution="F")
-recovered: FR 5 @reinforcer("pellet")
-        ↑ Layer 0: annotation preserved
-        ↑ Layer 1: assumption discarded (requirement M2)
+        ↑ no Layer 0: the input is a bare Atomic and TTauApprox has no
+          annotation field (outside the Functor Law, see "Scope" above)
+        ✗ no backward conversion: from_ttau takes TTauParams, and
+          domain="R" is rejected with RatioScheduleError
 ```
 
 Example for a future representation addition:

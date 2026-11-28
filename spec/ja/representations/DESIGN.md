@@ -103,6 +103,17 @@ representation は座標変換であり、annotation は直交的メタデータ
 したがって、すべての representation 変換 `T: Lattice → R` について
 **annotation は変換を越えて保存される**ことを公理とする。
 
+### 適用範囲: コアの変換だけ
+
+この保存則が対象とするのはコアの変換 (`forward` / `backward`。T-tau では
+`to_ttau` / `from_ttau`) である。近似変換の層 (§4) は対象外とする。
+T-tau の `approximate_ttau` は素の `Atomic` スケジュールを受け取り、
+結果の `TTauApprox` のフィールドは `T`・`tau`・`assumption` で、
+annotation のフィールドを持たない (t-tau.md §7)。
+また `TTauApprox` から lattice へ戻す逆変換も無い。`from_ttau` が受け取るのは
+`TTauParams` であり、`domain="R"` は `RatioScheduleError` で拒否される
+(t-tau.md §3・§5)。
+
 ### 形式的定義
 
 任意の representation 変換 `forward` / `backward` について、
@@ -186,19 +197,17 @@ Source annotation の保存 (Layer 0):
 復元:   FI 10 @reinforcer("pellet") @clock(unit="s")
 ```
 
-近似変換における 2 層の分離 (Layer 0 + Layer 1):
+近似変換における representation metadata (Layer 1 だけ):
 
 ```
-入力:   FR 5 @reinforcer("pellet")
+入力:   FR 5
                 ↓ approximate_ttau(irt=2.0)
 出力:   TTauApprox(T=10, tau=10, assumption=IRTAssumption(irt=2.0))
-            @reinforcer("pellet")
-        ↑ Layer 0: annotation は保存
         ↑ Layer 1: assumption は TTauApprox 型の構造的フィールド
-                ↓ from_ttau(domain="R", distribution="F")
-復元:   FR 5 @reinforcer("pellet")
-        ↑ Layer 0: annotation は保存
-        ↑ Layer 1: assumption は破棄（要件 M2）
+        ↑ Layer 0 は無い: 入力は素の Atomic で、TTauApprox は
+          annotation のフィールドを持たない（Functor Law の対象外。上の「適用範囲」）
+        ✗ 逆変換は無い: from_ttau が受け取るのは TTauParams で、
+          domain="R" は RatioScheduleError で拒否される
 ```
 
 将来の representation 追加時の例:
