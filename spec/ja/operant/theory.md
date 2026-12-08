@@ -91,7 +91,7 @@ Mult(VI 30-s @sd("tone"), EXT @s_delta("light"))
 |---|---|---|
 | `Conc` | Concurrent (並行) | 複数スケジュールが同時に利用可能 |
 | `Alt` | Alternative (交替) | 強化後に制御権が切り替わる |
-| `Conj` | Conjunctive (連言) | すべての要件を同時に満たす必要 |
+| `Conj` | Conjunctive (連言) | 前の強化から数えてすべての要件を満たした時点で強化 (満たす順は問わない) |
 | `Chain` | Chained (連鎖) | 弁別刺激付きで順次進行 |
 | `Tand` | Tandem (タンデム) | 弁別刺激なしで順次進行 |
 | `Mult` | Multiple (多元) | 弁別刺激付きで時間的に切り替わる |

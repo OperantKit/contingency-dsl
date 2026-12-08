@@ -467,7 +467,7 @@ The compound schedules form a structured algebra over atomic schedules. We class
 
 **Dimension C: Satisfaction Logic** — How component satisfaction relates to reinforcement.
 - *OR (Disjunctive)*: Any one component satisfied triggers reinforcement.
-- *AND (Conjunctive)*: All components must be simultaneously satisfied.
+- *AND (Conjunctive)*: Reinforcement occurs once every component has met its requirement since the preceding reinforcement, in any order; a component that has met its requirement stays satisfied until reinforcement (§2.13.4).
 - *Independent*: Each component maintains its own reinforcement contingency.
 - *Sequential*: Completion of one component is prerequisite for the next.
 - *Context-switched*: Only the currently-active component's contingency applies.

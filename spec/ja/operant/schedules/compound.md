@@ -111,7 +111,7 @@ Alt(FR 10, FI 5-min)             -- FR 10 または FI 5-min が満たされれ�
 
 ## 7. 連言 — Conj (Herrnstein-Morse の連言 FR FI を含む)
 
-連言的並列コンビネータ: 強化には **すべての** 要素が同時に満足されることが必要である。
+連言的並列コンビネータ: 前の強化から数えて **すべての** 要素が要件を満たした時点で強化する。要件を満たす順は問わない (Zeiler, 1976)。要件を満たした要素は、強化まで満たしたままとして扱う (`operant/theory.md` §2.13.4 の満足集合 `sat`)。
 
 ```
 Conj(FR 5, FI 30-s)              -- FR 5 AND FI 30-s の両方が満たされれば強化
@@ -168,3 +168,4 @@ DSL 文法は任意の入れ子深さをサポートする。型システムは�
 - Kelleher, R. T., & Fry, W. (1962). §4 参照。
 - Shull, R. L., & Pliskoff, S. S. (1967). §3 参照。
 - Findley, J. D. (1958). §3 参照。
+- Zeiler, M. D. (1976). Conjunctive schedules of response-dependent and response-independent reinforcement. *Journal of the Experimental Analysis of Behavior*, 26(3), 505–521. https://doi.org/10.1901/jeab.1976.26-505

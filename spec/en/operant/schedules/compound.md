@@ -111,7 +111,7 @@ Algebraically: `Alt(S, EXT) ≡ S` (identity), `Alt(S, CRF) ≡ CRF` (annihilato
 
 ## 7. Conjunctive — Conj (including Herrnstein-Morse Conjunctive FR FI)
 
-Conjunctive parallel combinator: reinforcement requires **all** components to be satisfied simultaneously.
+Conjunctive parallel combinator: reinforcement occurs once **all** components have met their requirements since the preceding reinforcement. The order in which the requirements are met is irrelevant (Zeiler, 1976): a component that has met its requirement stays satisfied until reinforcement (the satisfied set `sat` in `operant/theory.md` §2.13.4).
 
 ```
 Conj(FR 5, FI 30-s)              -- reinforced when FR 5 AND FI 30-s are both satisfied
@@ -172,3 +172,4 @@ See inline references in each section. Additional compound-schedule literature:
 - Kelleher, R. T., & Fry, W. (1962). See §4.
 - Shull, R. L., & Pliskoff, S. S. (1967). See §3.
 - Findley, J. D. (1958). See §3.
+- Zeiler, M. D. (1976). Conjunctive schedules of response-dependent and response-independent reinforcement. *Journal of the Experimental Analysis of Behavior*, 26(3), 505–521. https://doi.org/10.1901/jeab.1976.26-505
