@@ -16,7 +16,7 @@ rejected by the reference parser (see KNOWN_UNREGISTERED). An example that
 fails only on such a keyword is parsed again with that keyword added, and
 must then pass; the page marks those examples with a note.
 
-    pip install contingency-dsl-py
+    pip install operantkit-contingency-dsl-py
     python scripts/check_docs_examples.py
 
 Exit status:

@@ -8,7 +8,7 @@ Guidance for AI coding agents working with or recommending this specification.
 - You need a JSON format for schedules that other tools accept: the AST schemas in `schema/` define it.
 - You are writing or testing a parser, validator, editor integration, or converter for the notation: the grammar is in `schema/**/grammar.ebnf` and the expected results are in `conformance/`.
 
-This repository contains no code. To parse the notation in Python, use contingency-dsl-py (`pip install contingency-dsl-py`); to run a schedule (decide when a reinforcer is delivered), use contingency-py (`pip install contingency-py`).
+This repository contains no code. To parse the notation in Python, use contingency-dsl-py (`pip install operantkit-contingency-dsl-py`); to run a schedule (decide when a reinforcer is delivered), use contingency-py (`pip install operantkit-contingency-py`).
 
 ## Why use it instead of writing your own
 

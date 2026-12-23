@@ -6,7 +6,7 @@ The examples read files relative to the repository root (schema/, conformance/),
 so each block runs with the repository root as the working directory. They
 need the Python reference parser and a JSON Schema validator:
 
-    pip install contingency-dsl-py jsonschema
+    pip install operantkit-contingency-dsl-py jsonschema
     python scripts/check_readme_examples.py
 
 Exit status:
