@@ -9,12 +9,12 @@ contingency-dsl is part of OperantKit, a set of Python/Rust packages for designi
 The specification is read from a clone of this repository. To parse the notation, install the reference parser:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl-py
+pip install operantkit-contingency-dsl-py
 ```
 
 ## Minimal example
 
-Run from the root of a clone of this repository (`pip install git+https://github.com/OperantKit/contingency-dsl-py jsonschema`):
+Run from the root of a clone of this repository (`pip install operantkit-contingency-dsl-py jsonschema`):
 
 ```python
 import json

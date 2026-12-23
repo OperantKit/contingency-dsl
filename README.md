@@ -14,12 +14,12 @@ A Method section that says "concurrent VI 30 s VI 60 s" often leaves out how the
 
 ## Installation
 
-This repository contains no code. To use the notation from Python, install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) (Python 3.11 or newer). The packages are not on PyPI yet, so install from GitHub:
+This repository contains no code. To use the notation from Python, install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) (Python 3.11 or newer). It is on PyPI as `operantkit-contingency-dsl-py`:
 
 ```bash
 git clone https://github.com/OperantKit/contingency-dsl
 cd contingency-dsl
-pip install git+https://github.com/OperantKit/contingency-dsl-py jsonschema
+pip install operantkit-contingency-dsl-py jsonschema
 ```
 
 `jsonschema` is only needed to check a parsed expression against the JSON Schema, as in the example below.
@@ -134,7 +134,7 @@ pytest tests/test_conformance.py
 ./scripts/gen-treesitter.sh   # dist/tree-sitter/grammar.js
 ```
 
-`scripts/grammar_diff.py` builds a second parser from the EBNF (Lark, Earley) and lists the inputs on which it and the reference parser disagree. It needs `lark` and `contingency-dsl-py`: `python -m venv .venv && .venv/bin/python -m pip install lark git+https://github.com/OperantKit/contingency-dsl-py`, then `.venv/bin/python scripts/grammar_diff.py`.
+`scripts/grammar_diff.py` builds a second parser from the EBNF (Lark, Earley) and lists the inputs on which it and the reference parser disagree. It needs `lark` and `contingency-dsl-py`: `python -m venv .venv && .venv/bin/python -m pip install lark operantkit-contingency-dsl-py`, then `.venv/bin/python scripts/grammar_diff.py`.
 
 Every `python` block in this README and in `README.ja.md` is run by `scripts/check_readme_examples.py`. Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
 

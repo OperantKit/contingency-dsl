@@ -14,12 +14,12 @@ contingency-dsl は、強化スケジュールと Pavlov 型条件づけの手�
 
 ## インストール
 
-このリポジトリにはコードがありません。Python からこの記法を使うには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) を入れます (Python 3.11 以上)。パッケージはまだ PyPI に登録されていないので、GitHub から入れます。
+このリポジトリにはコードがありません。Python からこの記法を使うには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) を入れます (Python 3.11 以上)。PyPI での名前は `operantkit-contingency-dsl-py` です。
 
 ```bash
 git clone https://github.com/OperantKit/contingency-dsl
 cd contingency-dsl
-pip install git+https://github.com/OperantKit/contingency-dsl-py jsonschema
+pip install operantkit-contingency-dsl-py jsonschema
 ```
 
 `jsonschema` は、下の例のように構文解析の結果を JSON Schema で検査するときだけ必要です。
@@ -134,7 +134,7 @@ pytest tests/test_conformance.py
 ./scripts/gen-treesitter.sh   # dist/tree-sitter/grammar.js
 ```
 
-`scripts/grammar_diff.py` は EBNF から 2 つ目のパーサ (Lark、Earley) を作り、参照パーサと受理が食い違う入力を並べます。`lark` と `contingency-dsl-py` が要ります: `python -m venv .venv && .venv/bin/python -m pip install lark git+https://github.com/OperantKit/contingency-dsl-py` のあと `.venv/bin/python scripts/grammar_diff.py`。
+`scripts/grammar_diff.py` は EBNF から 2 つ目のパーサ (Lark、Earley) を作り、参照パーサと受理が食い違う入力を並べます。`lark` と `contingency-dsl-py` が要ります: `python -m venv .venv && .venv/bin/python -m pip install lark operantkit-contingency-dsl-py` のあと `.venv/bin/python scripts/grammar_diff.py`。
 
 この README と `README.md` の `python` ブロックは、すべて `scripts/check_readme_examples.py` で実行されます。AI のコーディングエージェント向けの説明は [AGENTS.md](AGENTS.md) にあります。
 
