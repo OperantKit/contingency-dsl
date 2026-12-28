@@ -17,7 +17,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | Layer | Files | Test Cases | Status |
 |---|---|---|---|
 | **Foundations** | 0 | 0 | Forthcoming (paradigm-neutral lexical fixtures) |
-| **Operant** | 19 | 552 | ✅ Primary coverage |
+| **Operant** | 19 | 555 | ✅ Primary coverage |
 | **Operant-Stateful** | 4 | 92 | ✅ Full coverage |
 | **Operant-Trial-Based** | 3 | 121 | ✅ Full coverage |
 | **Respondent** | 7 | 34 | ✅ Full coverage |
@@ -25,7 +25,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | **Experiment** | 5 | 70 | ✅ Full coverage |
 | **Annotations** | 11 | 241 | ✅ Full coverage (incl. respondent-annotator extension stub) |
 | **Representations (T-τ)** | 5 | 42 | ✅ Full coverage |
-| **Total** | **57** | **1155** | |
+| **Total** | **57** | **1158** | |
 
 ---
 
@@ -54,7 +54,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | 17 | `number` | `operant/atomic.json`, `operant/boundary-values.json` | integer: `atomic_fr5`; float: `atomic_fr_float`; large: `boundary_fr_large` | ✅ |
 | 18 | `ident` | `operant/binding.json` | `let_simple`, `let_underscore_name` | ✅ |
 | 19 | `reserved` | `operant/errors.json` | `error_reserved_word_as_ident`, `error_reserved_pr_step_hodos`, `error_reserved_pr_param_start`, `error_reserved_pr_step_linear`, `error_reserved_pr_step_exponential`, `error_reserved_pr_step_geometric`, `error_reserved_pr_param_increment` | ✅ 7 cases |
-| 20 | `compound` | `operant/compound.json` | 34 cases | ✅ |
+| 20 | `compound` | `operant/compound.json` | 52 cases | ✅ |
 | 21 | `combinator` | `operant/compound.json` | Conc: `conc_vi_vi`; Alt: `alt_fr_fi`; Conj: `conj_fr_fi`; Chain: `chain_fr_fi`; Tand: `tand_vr_drl`; Mult: `mult_fr_ext`; Mix: `mix_fr_fr`; Overlay: `overlay_basic` | ✅ All 8 |
 | 22 | `interpolate` | `operant/interpolated.json` | `interpolate_basic` .. `interpolate_with_let_binding` | ✅ 7 cases |
 | 23 | `interp_kw_arg` | `operant/interpolated.json`, `operant/errors.json` | count: `interpolate_basic`; onset: `interpolate_with_onset` | ✅ Both keywords |
@@ -538,7 +538,7 @@ These test cases verify that valid inputs do NOT produce false warnings or error
 | # | Area | Description | Priority |
 |---|---|---|---|
 | G-1 | SecondOrder operational semantics | Only 5 basic parsing tests; no tests for FR-desugaring equivalence or interval-overall state machine behavior | MEDIUM |
-| G-2 | Compound nesting depth ≥ 4 | Tested up to depth 3 (`conc_deep_nesting_depth3` etc.); deeper nesting is uncovered | LOW |
+| G-2 | Compound nesting depth beyond 16 | Valid nesting is tested up to depth 16 (`conc_deep_nesting_depth4`, `conc_deep_nesting_depth8`, `conc_deep_nesting_depth16`; left-nested Conc). The spec allows arbitrary depth and defines no limit, so there is no fixture for inputs that exceed an implementation limit | LOW |
 | G-3 | Pctl + Adj + Interlock stacking | No tests for stacking stateful modifiers (e.g., `Pctl(IRT, 50)` with Adj inside Conc) | LOW |
 | G-4 | Annotation inheritance across binding expansion | Let-bindings referencing annotated schedules; propagation not thoroughly tested | LOW |
 | G-5 | Experiment layer | Declared in README (`conformance/experiment/`) but no test files on disk; PhaseSequence, Phase, Criterion types have zero coverage | BLOCKED (spec pending) |

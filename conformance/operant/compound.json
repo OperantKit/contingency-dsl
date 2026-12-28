@@ -320,6 +320,238 @@
     }
   },
   {
+    "id": "conc_deep_nesting_depth4",
+    "description": "Left-nested Conc at depth 4 (same form as conc_deep_nesting_depth3; the grammar allows arbitrary nesting depth)",
+    "warnings": ["MISSING_COD"],
+    "input": "Conc(Conc(Conc(Conc(FR1, FR2), FR3), FR4), FR5)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Compound",
+        "combinator": "Conc",
+        "components": [
+          {
+            "type": "Compound",
+            "combinator": "Conc",
+            "components": [
+              {
+                "type": "Compound",
+                "combinator": "Conc",
+                "components": [
+                  {
+                    "type": "Compound",
+                    "combinator": "Conc",
+                    "components": [
+                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 1.0 },
+                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 2.0 }
+                    ]
+                  },
+                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 3.0 }
+                ]
+              },
+              { "type": "Atomic", "dist": "F", "domain": "R", "value": 4.0 }
+            ]
+          },
+          { "type": "Atomic", "dist": "F", "domain": "R", "value": 5.0 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "conc_deep_nesting_depth8",
+    "description": "Left-nested Conc at depth 8 (same form as conc_deep_nesting_depth3; the grammar allows arbitrary nesting depth)",
+    "warnings": ["MISSING_COD"],
+    "input": "Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(FR1, FR2), FR3), FR4), FR5), FR6), FR7), FR8), FR9)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Compound",
+        "combinator": "Conc",
+        "components": [
+          {
+            "type": "Compound",
+            "combinator": "Conc",
+            "components": [
+              {
+                "type": "Compound",
+                "combinator": "Conc",
+                "components": [
+                  {
+                    "type": "Compound",
+                    "combinator": "Conc",
+                    "components": [
+                      {
+                        "type": "Compound",
+                        "combinator": "Conc",
+                        "components": [
+                          {
+                            "type": "Compound",
+                            "combinator": "Conc",
+                            "components": [
+                              {
+                                "type": "Compound",
+                                "combinator": "Conc",
+                                "components": [
+                                  {
+                                    "type": "Compound",
+                                    "combinator": "Conc",
+                                    "components": [
+                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 1.0 },
+                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 2.0 }
+                                    ]
+                                  },
+                                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 3.0 }
+                                ]
+                              },
+                              { "type": "Atomic", "dist": "F", "domain": "R", "value": 4.0 }
+                            ]
+                          },
+                          { "type": "Atomic", "dist": "F", "domain": "R", "value": 5.0 }
+                        ]
+                      },
+                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 6.0 }
+                    ]
+                  },
+                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 7.0 }
+                ]
+              },
+              { "type": "Atomic", "dist": "F", "domain": "R", "value": 8.0 }
+            ]
+          },
+          { "type": "Atomic", "dist": "F", "domain": "R", "value": 9.0 }
+        ]
+      }
+    }
+  },
+  {
+    "id": "conc_deep_nesting_depth16",
+    "description": "Left-nested Conc at depth 16 (same form as conc_deep_nesting_depth3; the grammar allows arbitrary nesting depth)",
+    "warnings": ["MISSING_COD"],
+    "input": "Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(Conc(FR1, FR2), FR3), FR4), FR5), FR6), FR7), FR8), FR9), FR10), FR11), FR12), FR13), FR14), FR15), FR16), FR17)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Compound",
+        "combinator": "Conc",
+        "components": [
+          {
+            "type": "Compound",
+            "combinator": "Conc",
+            "components": [
+              {
+                "type": "Compound",
+                "combinator": "Conc",
+                "components": [
+                  {
+                    "type": "Compound",
+                    "combinator": "Conc",
+                    "components": [
+                      {
+                        "type": "Compound",
+                        "combinator": "Conc",
+                        "components": [
+                          {
+                            "type": "Compound",
+                            "combinator": "Conc",
+                            "components": [
+                              {
+                                "type": "Compound",
+                                "combinator": "Conc",
+                                "components": [
+                                  {
+                                    "type": "Compound",
+                                    "combinator": "Conc",
+                                    "components": [
+                                      {
+                                        "type": "Compound",
+                                        "combinator": "Conc",
+                                        "components": [
+                                          {
+                                            "type": "Compound",
+                                            "combinator": "Conc",
+                                            "components": [
+                                              {
+                                                "type": "Compound",
+                                                "combinator": "Conc",
+                                                "components": [
+                                                  {
+                                                    "type": "Compound",
+                                                    "combinator": "Conc",
+                                                    "components": [
+                                                      {
+                                                        "type": "Compound",
+                                                        "combinator": "Conc",
+                                                        "components": [
+                                                          {
+                                                            "type": "Compound",
+                                                            "combinator": "Conc",
+                                                            "components": [
+                                                              {
+                                                                "type": "Compound",
+                                                                "combinator": "Conc",
+                                                                "components": [
+                                                                  {
+                                                                    "type": "Compound",
+                                                                    "combinator": "Conc",
+                                                                    "components": [
+                                                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 1.0 },
+                                                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 2.0 }
+                                                                    ]
+                                                                  },
+                                                                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 3.0 }
+                                                                ]
+                                                              },
+                                                              { "type": "Atomic", "dist": "F", "domain": "R", "value": 4.0 }
+                                                            ]
+                                                          },
+                                                          { "type": "Atomic", "dist": "F", "domain": "R", "value": 5.0 }
+                                                        ]
+                                                      },
+                                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 6.0 }
+                                                    ]
+                                                  },
+                                                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 7.0 }
+                                                ]
+                                              },
+                                              { "type": "Atomic", "dist": "F", "domain": "R", "value": 8.0 }
+                                            ]
+                                          },
+                                          { "type": "Atomic", "dist": "F", "domain": "R", "value": 9.0 }
+                                        ]
+                                      },
+                                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 10.0 }
+                                    ]
+                                  },
+                                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 11.0 }
+                                ]
+                              },
+                              { "type": "Atomic", "dist": "F", "domain": "R", "value": 12.0 }
+                            ]
+                          },
+                          { "type": "Atomic", "dist": "F", "domain": "R", "value": 13.0 }
+                        ]
+                      },
+                      { "type": "Atomic", "dist": "F", "domain": "R", "value": 14.0 }
+                    ]
+                  },
+                  { "type": "Atomic", "dist": "F", "domain": "R", "value": 15.0 }
+                ]
+              },
+              { "type": "Atomic", "dist": "F", "domain": "R", "value": 16.0 }
+            ]
+          },
+          { "type": "Atomic", "dist": "F", "domain": "R", "value": 17.0 }
+        ]
+      }
+    }
+  },
+  {
     "id": "chain_deep_nesting_depth3",
     "description": "Deeply nested Chain at depth 3",
     "input": "Chain(Chain(Chain(FR1, FR2), FI30s), VR10)",
