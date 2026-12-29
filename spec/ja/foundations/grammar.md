@@ -62,7 +62,7 @@ Variability.Threshold(0.5, length=4)
 - **モジュール名は必ず書く。** スケジュールは `Module.Name(...)`、注釈は `@Module.name(...)` と書く。2 つのモジュールが同じ名前を定義してもよく、標準の言語に後から名前が増えても、既存のファイルの意味は変わらない。
 - **出どころは省略でき、書かれたまま残す。** モジュールの場所と、使った版を示す。名前だけでは定義を特定できないので、公表する手続きには書くことを勧める。
 - **読むだけでは何も読み込まない。** パーサは出どころを取得・実行してはならない。モジュールが無くてもファイルは読める。スケジュールは、引数を書かれたまま持つ `ExtensionCall` ノードになる。意味を必要とする道具 (実行エンジン・変換器) は、そのノードを飛ばさず、モジュールに対応していないと報告しなければならない。
-- **標準の名前に import は要らない。** `annotations/` の注釈は、モジュール名を付けずに書く。
+- **標準の注釈に import は要らない。** 標準の注釈には、方法の節から始まる正式な名前がある（`@subjects.species`、`@apparatus.chamber`、`@procedure.clock`、`@measurement.session_end`）。短い名前 `@species` も同じ注釈で、パーサはどちらにも同じ AST を返す。標準の注釈どうしで短い名前が重なることはない。
 
 `import` と `from` は予約語ではない。ファイルの先頭でだけキーワードになる。`import` は語が続くとき、`from` は文字列が続くときである。
 
@@ -70,7 +70,7 @@ Variability.Threshold(0.5, length=4)
 |---|---|---|
 | `UNDECLARED_IMPORT` | SemanticError | `Module.` を使っているが、ファイルが `Module` を import していない |
 | `DUPLICATE_IMPORT` | SemanticError | 同じモジュール名を 2 回 import している |
-| `IMPORT_RESERVED_NAME` | SemanticError | モジュール名が標準の言語の名前 (`FR`、`Pair`、`let` など) である |
+| `IMPORT_RESERVED_NAME` | SemanticError | モジュール名が標準の言語の名前 (`FR`、`Pair`、`let` など) か、注釈のカテゴリの名前 (`subjects` など) である |
 | `IMPORT_EMPTY_SOURCE` | SemanticError | 出どころが空の文字列である |
 
 ## 3. トークン型

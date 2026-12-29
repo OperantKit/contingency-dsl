@@ -45,12 +45,16 @@ the DSL project supplies and maintains the reference implementation in
 | `@clock(unit)` | Declares the session time unit. Required at program level when not implicit in literals. | `@clock(unit="s")` |
 | `@warmup(duration)` | Initial period excluded from response/reinforcement records. | `@warmup(duration=300)` |
 | `@algorithm(name, n?, seed?)` | Selects the parameter-generation algorithm for stochastic schedules. | `@algorithm("fleshler-hoffman", n=12, seed=42)` |
+| `@post_blackout(duration)` | Blackout after each reinforcer. The schedule is not in effect during it. | `@post_blackout(duration=5-min)` |
+| `@random_timer` | How a random interval is made: every so many seconds, a reinforcer is set up with probability p | `@random_timer(every=1-s, p=0.0333)` |
+| `@iti(distribution?, mean, jitter?)` | Intertrial interval. Defined in [respondent-annotator](../../spec/en/annotations/extensions/respondent-annotator.md) §4.3. | `@iti(distribution="fixed", mean=3-s)` |
 
 ## Scope and attachment
 
-All three keywords are **program-level** annotations placed in the
-preamble. They modify the surrounding program rather than any single
-schedule node, and surface in the AST under `program_annotations`.
+`@clock`, `@warmup` and `@algorithm` are **program-level** annotations
+placed in the preamble. They modify the surrounding program rather than any single
+schedule node, and surface in the AST under `program_annotations`. `@post_blackout`, `@iti` and `@random_timer`
+can also be attached to a schedule or a phase.
 
 ## Validation rules
 
@@ -63,6 +67,12 @@ schedule node, and surface in the AST under `program_annotations`.
 - `@algorithm` is meaningful only for stochastic schedules
   (`V`/`R`-distribution); attaching it to a program that contains only
   fixed schedules is a warning, not an error.
+
+- `@post_blackout` `duration` must be a time > 0.
+- `@random_timer` `every` must be a time > 0, and `p` a number in (0, 1].
+- `@iti` `mean` must be a time > 0; `jitter`, when given, a time >= 0;
+  `distribution`, when given, `fixed`, `uniform` or `exponential`.
+- A number without a unit is in the unit of `@clock` (seconds by default).
 
 ## Cross-references
 

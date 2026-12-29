@@ -253,7 +253,7 @@ From this principle, the following corollaries obtain:
 
 1. **When the same annotation can belong to multiple categories, any
    classification is valid as long as the generated program is identical.**
-   For example, whether `@body_weight(80%)` is interpreted as Subjects
+   For example, whether `@body_weight("80%")` is interpreted as Subjects
    (food-deprivation level as an establishing operation) or as Procedure
    (pre-session manipulation) is immaterial so long as the generated
    experimental program is the same. Differences in classificatory

@@ -82,11 +82,11 @@ Phase(
 
 ### 4.3 `@iti(distribution, mean, jitter)`
 
-**付与先.** `Phase` または `PhaseSequence` (共有継承) に付与可能。試行ベースのレスポンデント・ブロックにも付与可能。
+**付与先.** `Phase` または `PhaseSequence` (共有継承) に付与可能。試行のあるスケジュールやレスポンデント・ブロックにも付与可能。
 
 **パラメータ.**
 - `distribution` — 文字列; `"fixed"`, `"uniform"`, `"exponential"` のいずれか (`ITI` プリミティブの分布ファミリと一致)。
-- `mean` — 値; 平均 ITI 持続。
+- `mean` — 値、必須; 平均 ITI 持続。
 - `jitter` — 値; 平均周りの ITI 変動の範囲または標準偏差。`jitter=0` はジッターなしを意味する。
 
 **`ITI` プリミティブとの区別.** `ITI(distribution, mean)` プリミティブ (レスポンデント R13) は **構造要素** である: これはレスポンデント手続きが試行間間隔を含むことを宣言し、その分布を指定する。`@iti(distribution, mean, jitter)` 注釈は **メタデータ** であり、ジッター情報を加え、(可読性のため冗長に) 分布と平均を記録する。境界は `boundary-decision.md §2` に従う:

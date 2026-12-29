@@ -7,12 +7,15 @@
   "sub_annotator": "stimulus",
   "version": "1.0",
   "status": "Schema Design",
-
   "keywords": {
     "reinforcer": {
       "description": "Reinforcer identification and classification (primary form).",
       "scope": ["program", "schedule"],
-      "positional": { "type": "string", "required": true, "description": "Stimulus identity" },
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "Stimulus identity"
+      },
       "params": {
         "type": {
           "type": "string",
@@ -39,7 +42,10 @@
     "sd": {
       "description": "Discriminative stimulus identification.",
       "scope": ["schedule"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {
         "component": {
           "type": "integer",
@@ -175,6 +181,29 @@
         "TESTING_UNUSUAL_BLOCK_SIZE": "block_size outside typical stimulus-equivalence range 18–36 (Arntzen 2012)"
       },
       "reference": "Sidman, M., & Tailby, W. (1982). Conditional discrimination vs. matching to sample: An expansion of the testing paradigm. Journal of the Experimental Analysis of Behavior, 37(1), 5-22. https://doi.org/10.1901/jeab.1982.37-5 ; Saunders, K. J., & Green, G. (1999). https://doi.org/10.1901/jeab.1999.72-117 ; Arntzen, E. (2012). https://doi.org/10.1080/15021149.2012.11434412"
+    },
+    "signal": {
+      "description": "Exteroceptive stimulus presented together with the reinforcer. A stimulus that sets the occasion for responding is @sd, and the brief stimulus of a second-order schedule is @brief.",
+      "scope": ["program", "schedule", "phase"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The stimulus (e.g., 'tone')"
+      },
+      "params": {
+        "level": {
+          "type": "string",
+          "required": false,
+          "description": "Its intensity (e.g., '105 dB')"
+        },
+        "duration": {
+          "type": ["time_value", "number"],
+          "exclusiveMinimum": 0,
+          "required": false,
+          "description": "Its duration. A number without a unit is in the unit of @clock (seconds by default)"
+        }
+      },
+      "reference": null
     }
   }
 }

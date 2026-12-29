@@ -597,5 +597,14 @@
     "description": "An import alone is not a program",
     "input": "import M\n",
     "error": "ParseError"
+  },
+  {
+    "id": "error_import_category_name",
+    "description": "The name of a category of annotations cannot be the name of a module",
+    "input": "import subjects\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "IMPORT_RESERVED_NAME"
+    }
   }
 ]

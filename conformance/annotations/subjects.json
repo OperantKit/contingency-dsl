@@ -480,5 +480,297 @@
     },
     "expected_diagnostics": ["SPECIES_MULTIPLE"],
     "_note": "Each subjects keyword is a declarative singleton. Same shape applies to STRAIN_MULTIPLE / DEPRIVATION_MULTIPLE / HISTORY_MULTIPLE / N_MULTIPLE."
+  },
+  {
+    "id": "subjects_body_weight",
+    "description": "@body_weight with basis and tolerance",
+    "input": "@body_weight(\"80%\", basis=\"free-feeding\", tolerance=\"15 g\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "body_weight",
+          "positional": "80%",
+          "params": {
+            "basis": "free-feeding",
+            "tolerance": "15 g"
+          },
+          "kwargs": {
+            "basis": "free-feeding",
+            "tolerance": "15 g"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "subjects_body_weight_missing_value_negative",
+    "description": "@body_weight without the positional string (negative)",
+    "input": "@body_weight(basis=\"free-feeding\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "body_weight",
+          "params": {
+            "basis": "free-feeding"
+          },
+          "kwargs": {
+            "basis": "free-feeding"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "BODY_WEIGHT_MISSING_VALUE"
+    ]
+  },
+  {
+    "id": "subjects_pretraining_days",
+    "description": "@pretraining with numbers of days",
+    "input": "@pretraining(magazine=2, lever=3, criterion=\"50 presses/session\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "pretraining",
+          "params": {
+            "magazine": 2,
+            "lever": 3,
+            "criterion": "50 presses/session"
+          },
+          "kwargs": {
+            "magazine": 2,
+            "lever": 3,
+            "criterion": "50 presses/session"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "subjects_pretraining_description",
+    "description": "@pretraining with descriptions",
+    "input": "@pretraining(magazine=\"response-independent pellets\", lever=\"none\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "pretraining",
+          "params": {
+            "magazine": "response-independent pellets",
+            "lever": "none"
+          },
+          "kwargs": {
+            "magazine": "response-independent pellets",
+            "lever": "none"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "subjects_pretraining_empty_negative",
+    "description": "@pretraining without parameters (negative)",
+    "input": "@pretraining\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "pretraining"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "PRETRAINING_EMPTY"
+    ]
+  },
+  {
+    "id": "subjects_sex_age_housing",
+    "description": "@sex, @age and @housing",
+    "input": "@sex(\"male\") @age(\"3 months\") @housing(\"individual\", light_dark=\"12:12\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "sex",
+          "positional": "male"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "age",
+          "positional": "3 months"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "housing",
+          "positional": "individual",
+          "params": {
+            "light_dark": "12:12"
+          },
+          "kwargs": {
+            "light_dark": "12:12"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "subjects_prefeeding",
+    "description": "@prefeeding with the time before the session",
+    "input": "@prefeeding(amount=\"30 g\", before=30-min)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "prefeeding",
+          "params": {
+            "amount": "30 g",
+            "before": {
+              "value": 30,
+              "time_unit": "min"
+            }
+          },
+          "kwargs": {
+            "amount": "30 g",
+            "before": {
+              "value": 30,
+              "time_unit": "min"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "subjects_sex_multiple_negative",
+    "description": "Two @sex annotations in one program (negative)",
+    "input": "@sex(\"male\") @sex(\"female\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "sex",
+          "positional": "male"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "sex",
+          "positional": "female"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "SEX_MULTIPLE"
+    ]
+  },
+  {
+    "id": "subjects_prefeeding_missing_amount_negative",
+    "description": "@prefeeding without the amount (negative)",
+    "input": "@prefeeding(before=30-min)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "prefeeding",
+          "params": {
+            "before": {
+              "value": 30,
+              "time_unit": "min"
+            }
+          },
+          "kwargs": {
+            "before": {
+              "value": 30,
+              "time_unit": "min"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "PREFEEDING_MISSING_AMOUNT"
+    ]
   }
 ]

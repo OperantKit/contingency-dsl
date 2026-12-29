@@ -22,10 +22,10 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | **Operant-Trial-Based** | 3 | 121 | ✅ Full coverage |
 | **Respondent** | 7 | 34 | ✅ Full coverage |
 | **Composed** | 3 | 3 | ✅ Full coverage |
-| **Experiment** | 6 | 96 | ✅ Full coverage |
-| **Annotations** | 11 | 241 | ✅ Full coverage (incl. respondent-annotator extension stub) |
+| **Experiment** | 6 | 97 | ✅ Full coverage |
+| **Annotations** | 13 | 270 | ✅ Full coverage (incl. respondent-annotator extension stub) |
 | **Representations (T-τ)** | 5 | 42 | ✅ Full coverage |
-| **Total** | **58** | **1184** | |
+| **Total** | **60** | **1214** | |
 
 ---
 

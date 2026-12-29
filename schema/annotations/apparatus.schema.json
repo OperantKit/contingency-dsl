@@ -6,12 +6,14 @@
   "category": "Apparatus",
   "version": "1.0",
   "status": "Schema Design",
-
   "keywords": {
     "chamber": {
       "description": "Experimental chamber model identification.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {
         "model": {
           "type": "string",
@@ -24,32 +26,48 @@
     "operandum": {
       "description": "Response device declaration (program-level) and functional assignment (schedule-level). At program level, declares the physical existence and specifications of an operandum (JEAB Apparatus convention: 'Two retractable levers (ENV-112CM) were mounted on the front wall'). At schedule level, references a previously declared operandum by name and assigns it to a schedule component (JEAB Procedure convention: 'Responses on the left lever were reinforced on a VI 30-s schedule').",
       "scope": ["program", "schedule"],
-      "positional": { "type": "string", "required": true, "description": "Device identity (e.g. 'left_lever', 'center_key'). At schedule level, must match a name declared at program level." },
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "Device identity (e.g. 'left_lever', 'center_key'). At schedule level, must match a name declared at program level."
+      },
       "params": {
         "model": {
           "type": "string",
           "required": false,
           "description": "Manufacturer model identifier (e.g. 'ENV-112CM'). Program level only.",
-          "forbidden_if": { "scope": "schedule", "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM" }
+          "forbidden_if": {
+            "scope": "schedule",
+            "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM"
+          }
         },
         "force": {
           "type": "string",
           "required": false,
           "description": "Minimum operating force (e.g. '0.25N'). Program level only.",
-          "forbidden_if": { "scope": "schedule", "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM" }
+          "forbidden_if": {
+            "scope": "schedule",
+            "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM"
+          }
         },
         "position": {
           "type": "string",
           "required": false,
           "description": "Mounting position (e.g. 'front_wall_left'). Program level only.",
-          "forbidden_if": { "scope": "schedule", "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM" }
+          "forbidden_if": {
+            "scope": "schedule",
+            "error": "SCHEDULE_ANNOTATION_PHYSICAL_PARAM"
+          }
         },
         "component": {
           "type": "integer",
           "minimum": 1,
           "required": false,
           "description": "Component index for compound schedules. Schedule level only.",
-          "forbidden_if": { "scope": "program", "error": "PROGRAM_ANNOTATION_COMPONENT" }
+          "forbidden_if": {
+            "scope": "program",
+            "error": "PROGRAM_ANNOTATION_COMPONENT"
+          }
         }
       },
       "scope_semantics": {
@@ -61,7 +79,10 @@
     "interface": {
       "description": "Hardware interface specification.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {
         "port": {
           "type": "string",
@@ -74,9 +95,57 @@
     "hardware": {
       "description": "Physical hardware backend. Presence implies physical apparatus. Omission means virtual/simulation mode.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {},
       "aliases": ["hw"],
+      "reference": null
+    },
+    "feeder": {
+      "description": "Device that delivers the reinforcer. Can be repeated when a chamber has several devices.",
+      "scope": ["program"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The device (e.g., 'pellet dispenser', 'hopper') or its model"
+      },
+      "params": {
+        "min_cycle": {
+          "type": ["time_value", "number"],
+          "minimum": 0,
+          "required": false,
+          "description": "Shortest time between two deliveries that the device allows. A number without a unit is in the unit of @clock (seconds by default)"
+        },
+        "position": {
+          "type": "string",
+          "required": false,
+          "description": "Where the reinforcer is delivered (e.g., 'below the key, 5 cm above the floor')"
+        },
+        "light": {
+          "type": "string",
+          "required": false,
+          "description": "Light of the device during the delivery (e.g., 'white')"
+        }
+      },
+      "reference": null
+    },
+    "retracted": {
+      "description": "Operanda that are withdrawn, so that no response on them can occur.",
+      "scope": ["program", "phase"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The operanda (e.g., 'left_lever', 'both levers')"
+      },
+      "params": {
+        "during": {
+          "type": "string",
+          "required": false,
+          "description": "When they are withdrawn (e.g., 'the intertrial interval'). Without it, for the whole phase"
+        }
+      },
       "reference": null
     }
   }

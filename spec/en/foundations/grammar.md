@@ -62,7 +62,7 @@ Variability.Threshold(0.5, length=4)
 - **The module name is always written.** A schedule is `Module.Name(...)` and an annotation is `@Module.name(...)`. Two modules can define the same name, and a name the standard language gains later does not change what an existing file means.
 - **The source is optional and kept as written.** It says where the module is and which version was used. Published procedures should give it, because the name alone does not identify the definition.
 - **Reading loads nothing.** A parser must not fetch or run the source. A file can be read without the module: a schedule becomes an `ExtensionCall` node that keeps the arguments as written. A tool that needs the meaning (an engine, a converter) must report that it does not support the module, not skip the node.
-- **Standard names need no import.** An annotation of the annotators in `annotations/` is written without a module name.
+- **Standard annotations need no import.** They have a full name, which begins with their section of the Method: `@subjects.species`, `@apparatus.chamber`, `@procedure.clock`, `@measurement.session_end`. The short name `@species` is the same annotation, and a parser gives the same AST for both. Two standard annotations never have the same short name.
 
 `import` and `from` are not reserved. They are keywords only at the head of a file: `import` when a word follows it, `from` when a string follows it.
 
@@ -70,7 +70,7 @@ Variability.Threshold(0.5, length=4)
 |---|---|---|
 | `UNDECLARED_IMPORT` | SemanticError | `Module.` is used and the file does not import `Module` |
 | `DUPLICATE_IMPORT` | SemanticError | The same module name is imported twice |
-| `IMPORT_RESERVED_NAME` | SemanticError | The module name is a name of the standard language (`FR`, `Pair`, `let`, ...) |
+| `IMPORT_RESERVED_NAME` | SemanticError | The module name is a name of the standard language (`FR`, `Pair`, `let`, ...) or a category of annotations (`subjects`, ...) |
 | `IMPORT_EMPTY_SOURCE` | SemanticError | The source is an empty string |
 
 ## 3. Token Types

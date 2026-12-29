@@ -217,7 +217,7 @@ annotation registry と各プログラム (runtime / interpreter) が行う。
 
 1. **同一 annotation が複数カテゴリに属し得る場合、生成プログラムが
    同一なら、どちらの分類も有効である。**
-   例えば `@body_weight(80%)` を Subjects (確立操作としての絶食水準) と
+   例えば `@body_weight("80%")` を Subjects (確立操作としての絶食水準) と
    解釈するか、Procedure (セッション前操作) と解釈するかは、生成される
    実験プログラムが同一である限り問題とならない。学派による分類観の
    違いは許容される。

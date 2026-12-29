@@ -45,6 +45,7 @@ the DSL project supplies and maintains the reference implementation in
 | `@sd` | Binds a discriminative stimulus to a schedule (or a Mult/Mix component) | `@sd("red_light", component=1)` |
 | `@operandum` | Names a response device (lever, key, nose-poke) attached to a schedule | `@operandum("left_lever")` |
 | `@brief` | Specifies the brief stimulus terminating a unit schedule in a second-order schedule | `@brief("light", duration=2)` |
+| `@signal` | Stimulus presented together with the reinforcer | `@signal("tone", level="105 dB", duration=0.5-s)` |
 
 ## Scope and attachment
 

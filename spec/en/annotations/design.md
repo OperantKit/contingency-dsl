@@ -252,15 +252,17 @@ The naming convention is that **recommended annotator names correspond 1:1 with 
 
 ### Internal Structure of the Procedure Category
 
-`procedure-annotator` is composed of two sub-annotators:
+`procedure-annotator` is composed of four sub-annotators:
 
 ```
 procedure-annotator/
 ├── stimulus/    — Stimulus identity (@reinforcer, @sd, @brief)
-└── temporal/    — Session-level temporal structure (@clock, @warmup, @algorithm)
+├── temporal/    — Session-level temporal structure (@clock, @warmup, @algorithm)
+├── context/     — Environmental context (@context)
+└── design/      — How the conditions were run (@session_days, @exposures, @counterbalance)
 ```
 
-Both sub-annotators belong to the Procedure category. The sub-annotator split is for dimensional readability and does not affect category determination.
+All sub-annotators belong to the Procedure category. The sub-annotator split is for dimensional readability and does not affect category determination.
 
 ### Extensions
 

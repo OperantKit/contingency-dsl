@@ -747,5 +747,42 @@
     },
     "expected_diagnostics": ["REINFORCER_BACKUP_UNDECLARED"],
     "_note": "Referential integrity: backup must point to a declared @reinforcer. 'ghost' is never declared, so the reference dangles."
+  },
+  {
+    "id": "stimulus_signal",
+    "description": "@signal with its intensity and duration",
+    "input": "@signal(\"tone\", level=\"105 dB\", duration=0.5-s)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "signal",
+          "positional": "tone",
+          "params": {
+            "level": "105 dB",
+            "duration": {
+              "value": 0.5,
+              "time_unit": "s"
+            }
+          },
+          "kwargs": {
+            "level": "105 dB",
+            "duration": {
+              "value": 0.5,
+              "time_unit": "s"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
   }
 ]

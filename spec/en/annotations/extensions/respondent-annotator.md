@@ -82,11 +82,11 @@ Phase(
 
 ### 4.3 `@iti(distribution, mean, jitter)`
 
-**Placement.** Attachable to `Phase` or `PhaseSequence` (shared inheritance); also to trial-based respondent blocks.
+**Placement.** Attachable to `Phase` or `PhaseSequence` (shared inheritance); also to a schedule or a respondent block with trials.
 
 **Parameters.**
 - `distribution` — string; one of `"fixed"`, `"uniform"`, `"exponential"` (matching the `ITI` primitive's distribution family).
-- `mean` — value; mean ITI duration.
+- `mean` — value, required; mean ITI duration.
 - `jitter` — value; the range or standard-deviation of ITI variability around the mean. `jitter=0` denotes no jitter.
 
 **Distinction from the `ITI` primitive.** The `ITI(distribution, mean)` primitive (respondent R13) is a **structural** element: it declares that the respondent procedure includes intertrial intervals and specifies their distribution. The `@iti(distribution, mean, jitter)` annotation is **metadata** that adds jitter information and (redundantly, for readability) the distribution and mean. The boundary follows `boundary-decision.md §2`:

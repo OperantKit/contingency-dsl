@@ -83,14 +83,27 @@ Subjects / Apparatus / Measurement).
 
 | JEAB Category | Annotator | Keywords |
 |---|---|---|
-| Procedure | `procedure-annotator` (stimulus + temporal + context sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@context` |
-| Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n` |
-| Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder` |
+| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
+| Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n`, `@sex`, `@age`, `@housing`, `@body_weight`, `@prefeeding`, `@pretraining` |
+| Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder`, `@retracted` |
 | Measurement | `measurement-annotator` | `@session_end`, `@baseline`, `@steady_state`, `@dependent_measure`, `@training_volume`, `@microstructure`, `@phase_end`, `@logging`, `@iri_window`, `@warmup_exclude` |
 
 These form the project's recommended set; programs (runtime / interpreter)
 are free to adopt, extend, or replace them (see
 [design-philosophy.md §4.2](../../spec/ja/design-philosophy.md)).
+
+### Full Names
+
+Every annotation of the four categories has a full name that begins with its category. The short name means the same annotation, and the AST is the same:
+
+```
+@subjects.species("rat")
+@species("rat")
+```
+
+The categories are `subjects`, `apparatus`, `procedure` and `measurement`. Use the full name when a reader should see where the information belongs. An annotation of a module is always written with the name of the module (`@Module.name`), after an `import`.
+
+---
 
 ### 1. procedure-annotator/stimulus — What Stimuli Are Involved?
 
@@ -108,6 +121,7 @@ to the same AST node and do not affect equivalence judgment. See
 | `@reinforcer` | Declares a reinforcer (primary form) | `@reinforcer("food", type="unconditioned", access_duration=3)` |
 | `@sd` | Discriminative stimulus identity | `@sd("red_light", component=1)` |
 | `@brief` | Brief stimulus in second-order schedules | `@brief("light", duration=2)` |
+| `@signal` | Stimulus presented together with the reinforcer | `@signal("tone", level="105 dB", duration=0.5-s)` |
 
 **Example: Concurrent schedule with identified components**
 
@@ -146,8 +160,9 @@ Declares **session-level temporal parameters** that affect reproducibility.
 | `@clock` | Time unit declaration | `@clock(unit="s")` |
 | `@warmup` | Pre-session warm-up period | `@warmup(duration=60)` |
 | `@algorithm` | Schedule value generation method | `@algorithm("fleshler-hoffman", n=12)` |
-| `@iti` | Inter-Trial Interval | `@iti(duration=10)` |
+| `@iti` | Inter-Trial Interval | `@iti(distribution="fixed", mean=10-s)` |
 | `@post_blackout` | Post-reinforcement blackout (schedule-inactive period after reinforcer access) | `@post_blackout(duration=2)` |
+| `@random_timer` | How a random interval is made: every so many seconds, a reinforcer is set up with probability p | `@random_timer(every=1-s, p=0.0333)` |
 
 Note: `@blackout` and `@cod` were initially proposed as temporal annotations but have been **promoted to core grammar** as keyword arguments (`BO=5-s`, `COD=2-s`) because they directly affect contingency structure.
 
@@ -158,7 +173,7 @@ VI 30-s
   @clock(unit="s")
   @algorithm("fleshler-hoffman", n=12, seed=42)
   @warmup(duration=60)
-  @iti(duration=10)
+  @iti(distribution="fixed", mean=10-s)
   @post_blackout(duration=2)
 ```
 
@@ -239,6 +254,16 @@ A `no_schedule` phase has no operant contingency (e.g., response-independent foo
 
 ---
 
+#### procedure-annotator/design — How Were the Conditions Run?
+
+| Keyword | Purpose | Example |
+|---------|---------|---------|
+| `@session_days` | Days per week with a session | `@session_days(7)` |
+| `@exposures` | How many times the condition was given | `@exposures(3)` |
+| `@counterbalance` | What was counterbalanced across subjects | `@counterbalance("order of the two tests")` |
+
+---
+
 ### 4. subjects-annotator — Who Is the Subject?
 
 Declares **biological conditions and motivating operations (MOs)** of the experimental subject.
@@ -250,6 +275,12 @@ Declares **biological conditions and motivating operations (MOs)** of the experi
 | `@deprivation` | Establishing operation | `@deprivation(hours=22, target="food")` |
 | `@history` | Prior experimental experience | `@history("naive")` |
 | `@n` | Number of subjects | `@n(6)` |
+| `@body_weight` | Body weight at which the subjects are kept | `@body_weight("80%", basis="free-feeding", tolerance="15 g")` |
+| `@pretraining` | Training before the first phase | `@pretraining(magazine=2, lever=3, criterion="50 presses/session")` |
+| `@sex` | Sex | `@sex("male")` |
+| `@age` | Age at the start | `@age("3 months")` |
+| `@housing` | Housing between sessions | `@housing("individual", light_dark="12:12")` |
+| `@prefeeding` | Food given before a session | `@prefeeding(amount="30 g", before=30-min)` |
 
 **Example: Standard rat operant experiment**
 
@@ -285,7 +316,8 @@ Declares the **physical equipment** used to run the experiment.
 | `@chamber` | Experimental chamber model | `@chamber("med-associates", model="ENV-007")` |
 | `@interface` | Hardware interface | `@interface("serial", port="/dev/ttyUSB0")` |
 | `@hardware` | Physical hardware backend | `@hardware("teensy41")` — omit for simulation |
-| `@feeder` | Reinforcer delivery device specs | `@feeder("pellet_dispenser", min_cycle=0.5)` |
+| `@feeder` | Device that delivers the reinforcer | `@feeder("hopper", min_cycle=0.5, position="below the key", light="white")` |
+| `@retracted` | Operanda that are withdrawn | `@retracted("left_lever", during="the intertrial interval")` |
 
 **Example: Physical experiment setup**
 
@@ -420,7 +452,7 @@ A fully annotated program for a concurrent VI-VI experiment, organized by scopin
 @clock(unit="s")
 @algorithm("fleshler-hoffman", n=12, seed=42)
 @warmup(duration=300)
-@iti(duration=10)
+@iti(distribution="fixed", mean=10-s)
 @post_blackout(duration=2)
 @reinforcer("sucrose", concentration="10%", access_duration=3)
 

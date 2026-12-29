@@ -1,0 +1,131 @@
+[
+  {
+    "id": "full_names",
+    "description": "A full name gives the keyword of the short name",
+    "input": "@subjects.species(\"rat\") @apparatus.chamber(\"med-associates\") @procedure.clock(unit=\"s\")\n@measurement.session_end(rule=\"time_only\", time=60min)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "species",
+          "positional": "rat"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "chamber",
+          "positional": "med-associates"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "clock",
+          "params": {
+            "unit": "s"
+          },
+          "kwargs": {
+            "unit": "s"
+          }
+        },
+        {
+          "type": "Annotation",
+          "keyword": "session_end",
+          "params": {
+            "rule": "time_only",
+            "time": {
+              "value": 60,
+              "time_unit": "min"
+            }
+          },
+          "kwargs": {
+            "rule": "time_only",
+            "time": {
+              "value": 60,
+              "time_unit": "min"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "full_name_on_schedule",
+    "description": "A full name on a schedule",
+    "input": "FR5 @apparatus.operandum(\"left_lever\")",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0,
+        "annotations": [
+          {
+            "type": "Annotation",
+            "keyword": "operandum",
+            "positional": "left_lever"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "full_name_in_phase",
+    "description": "A full name in a phase",
+    "input": "phase Training:\n  sessions = 2\n  FR5\n  @procedure.exposures(3)\n",
+    "expected": {
+      "type": "PhaseSequence",
+      "shared_annotations": [],
+      "shared_param_decls": [],
+      "phases": [
+        {
+          "type": "Phase",
+          "label": "Training",
+          "criterion": {
+            "type": "FixedSessions",
+            "count": 2
+          },
+          "schedule": {
+            "type": "Atomic",
+            "dist": "F",
+            "domain": "R",
+            "value": 5.0
+          },
+          "phase_annotations": [
+            {
+              "type": "Annotation",
+              "keyword": "exposures",
+              "positional": 3
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "error_full_name_other_category",
+    "description": "The annotation is in another category",
+    "input": "@subjects.chamber(\"med-associates\")\n\nFR5",
+    "error": {
+      "type": "ParseError"
+    }
+  },
+  {
+    "id": "error_full_name_unknown",
+    "description": "The category has no such annotation",
+    "input": "@subjects.nothing(\"x\")\n\nFR5",
+    "error": {
+      "type": "ParseError"
+    }
+  }
+]

@@ -310,13 +310,14 @@ virtual/シミュレーションモード (validation-modes §4.2 参照)。
 
 ### Procedure カテゴリの内部構造
 
-`procedure-annotator` は 3 つの sub-annotator で構成される:
+`procedure-annotator` は 4 つの sub-annotator で構成される:
 
 ```
 procedure-annotator/
 ├── stimulus/    — 刺激の同一性 (@reinforcer, @sd, @brief)
 ├── temporal/    — セッションレベル時間構造 (@clock, @warmup, @algorithm)
-└── context/     — 環境コンテキスト (@context; renewal/ABA デザイン用)
+├── context/     — 環境コンテキスト (@context; renewal/ABA デザイン用)
+└── design/      — 条件をどう行ったか (@session_days, @exposures, @counterbalance)
 ```
 
 全 sub-annotator は Procedure カテゴリに属する。Sub-annotator 分割は

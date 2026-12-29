@@ -42,10 +42,13 @@ the DSL project supplies and maintains the reference implementation in
 | `@chamber` | Chamber model identification | `@chamber("med-associates", model="ENV-007")` |
 | `@interface` | Hardware interface specification | `@interface("serial", port="/dev/ttyUSB0")` |
 | `@hardware` (alias `@hw`) | Physical hardware backend; presence implies physical apparatus, omission implies virtual/simulation mode | `@hardware("med-associates")` |
+| `@retracted` | Operanda that are withdrawn | `@retracted("left_lever", during="the intertrial interval")` |
+| `@feeder` | Device that delivers the reinforcer | `@feeder("hopper", min_cycle=0.5, position="below the key", light="white")` |
 
 ## Scope and attachment
 
-All three keywords above are **program-level**: they appear in the
+All keywords above are **program-level**, and `@retracted` can also belong
+to a phase: they appear in the
 program preamble and surface in the AST under `program_annotations`.
 They modify the surrounding program rather than any single schedule node
 and do not attach postfix to a schedule expression.
@@ -63,7 +66,12 @@ Sourced from [`apparatus.schema.json`](../../schema/annotations/apparatus.schema
    The keyword has no other parameters; `@hw` is an accepted alias and
    the canonical keyword surfaces as `hardware` in the AST with the
    source label preserved.
-4. **All three keywords are program-level only.** They are rejected on
+4. **`@feeder` requires a positional string.** `min_cycle` is a time >= 0:
+   the shortest time between two deliveries. `position` and `light` are
+   strings. The keyword can be repeated.
+5. **`@retracted` requires a positional string.** `during` is a string.
+6. **`@chamber`, `@interface`, `@hardware` and `@feeder` are program-level
+   only.** They are rejected on
    any schedule-level attachment.
 
 ## Cross-references

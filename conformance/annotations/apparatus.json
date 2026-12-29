@@ -546,5 +546,132 @@
     },
     "expected_diagnostics": ["HARDWARE_MULTIPLE", "HARDWARE_ALIAS_COLLISION"],
     "_note": "@hw is the alias form of @hardware. Specifying both is ambiguous and emits both the multiplicity and the alias-collision diagnostics."
+  },
+  {
+    "id": "apparatus_feeder",
+    "description": "@feeder with all its parameters",
+    "input": "@feeder(\"hopper\", min_cycle=500-ms, position=\"below the key\", light=\"white\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "feeder",
+          "positional": "hopper",
+          "params": {
+            "min_cycle": {
+              "value": 500,
+              "time_unit": "ms"
+            },
+            "position": "below the key",
+            "light": "white"
+          },
+          "kwargs": {
+            "min_cycle": {
+              "value": 500,
+              "time_unit": "ms"
+            },
+            "position": "below the key",
+            "light": "white"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "apparatus_feeder_repeated",
+    "description": "Two feeders in one chamber",
+    "input": "@feeder(\"pellet dispenser\") @feeder(\"dipper\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "feeder",
+          "positional": "pellet dispenser"
+        },
+        {
+          "type": "Annotation",
+          "keyword": "feeder",
+          "positional": "dipper"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "apparatus_feeder_missing_value_negative",
+    "description": "@feeder without the positional string (negative)",
+    "input": "@feeder(min_cycle=0.5)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "feeder",
+          "params": {
+            "min_cycle": 0.5
+          },
+          "kwargs": {
+            "min_cycle": 0.5
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "FEEDER_MISSING_VALUE"
+    ]
+  },
+  {
+    "id": "apparatus_retracted",
+    "description": "@retracted for a part of the session",
+    "input": "@retracted(\"both levers\", during=\"the intertrial interval\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "retracted",
+          "positional": "both levers",
+          "params": {
+            "during": "the intertrial interval"
+          },
+          "kwargs": {
+            "during": "the intertrial interval"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
   }
 ]

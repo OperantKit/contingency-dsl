@@ -33,6 +33,16 @@ architectural, not a statement that these annotators are optional.
 Each annotator's directory contains its keyword list, categorical status,
 and boundary tests. See individual READMEs for details.
 
+## Names
+
+An annotation has a full name that begins with its section of the Method:
+`@subjects.species`, `@apparatus.chamber`, `@procedure.clock`,
+`@measurement.session_end`. The short name (`@species`) is the same
+annotation. Short names are unique across the four sections.
+
+`@session_days`, `@exposures` and `@counterbalance` are in
+[`procedure-design.schema.json`](../schema/annotations/procedure-design.schema.json).
+
 ## Adding new keywords
 
 Keywords are added to an existing annotator when they fit its category.

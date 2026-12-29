@@ -45,10 +45,17 @@ the DSL project supplies and maintains the reference implementation in
 | `@deprivation` | Establishing operation: hours and target of deprivation | `@deprivation(hours=23, target="food")` |
 | `@history` | Prior experimental history of the subjects | `@history("naive")` |
 | `@n` | Number of subjects in the group | `@n(8)` |
+| `@body_weight` | Establishing operation: body weight at which the subjects are kept | `@body_weight("80%", basis="free-feeding", tolerance="15 g")` |
+| `@sex` | Sex | `@sex("male")` |
+| `@age` | Age at the start | `@age("3 months")` |
+| `@housing` | Housing between sessions | `@housing("individual", light_dark="12:12")` |
+| `@prefeeding` | Food given before a session | `@prefeeding(amount="30 g", before=30-min)` |
+| `@pretraining` | Training given before the first phase | `@pretraining(magazine=2, lever=3, criterion="50 presses/session")` |
 
 ## Scope and attachment
 
-All five keywords are **program-level**: they appear in the program
+All keywords except `@prefeeding`, which can also belong to a phase, are
+**program-level**: they appear in the program
 preamble (before any schedule expression) and surface in the AST as
 entries of `program_annotations`. They do not attach postfix to any
 schedule and are not nested inside `AnnotatedSchedule` nodes.
@@ -70,6 +77,15 @@ The validator enforces the following constraints, all sourced from
    (e.g., `"naive"`, `"experienced: 6 months lever-press training"`).
 5. **`@n` requires a positional integer ≥ 1** (`minimum: 1`). Non-integer
    or non-positive values are rejected.
+6. **`@body_weight` requires a positional string**, the level as written
+   in the Method section. `basis` and `tolerance` are strings.
+7. **`@pretraining` requires at least one of `magazine`, `lever` and
+   `criterion`.** `magazine` and `lever` are a number of days (`minimum: 0`)
+   or a description; `criterion` is a string. The experience that the
+   subjects had before the experiment belongs to `@history`.
+8. **`@sex`, `@age` and `@housing` require a positional string.**
+   `light_dark` of `@housing` is a string.
+9. **`@prefeeding` requires `amount`**, a string. `before` is a time >= 0.
 
 ## References
 

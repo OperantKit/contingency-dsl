@@ -6,7 +6,6 @@
   "category": "Extension",
   "version": "1.0",
   "status": "Schema Design",
-
   "keywords": {
     "cs": {
       "description": "CS (conditional stimulus) metadata. Attachable to any Phase or respondent expression; inherited from PhaseSequence.shared_annotations through the standard keyword-override rule. Adds metadata to the cs parameter of Pair.*, Extinction, CSOnly, Compound, Serial, and Differential.",
@@ -36,7 +35,6 @@
       },
       "reference": "Pavlov, I. P. (1927). Conditioned reflexes: An investigation of the physiological activity of the cerebral cortex (G. V. Anrep, Trans.). Oxford University Press."
     },
-
     "us": {
       "description": "US (unconditional stimulus) metadata. Attachable to any Phase or respondent expression; inherited through the standard override rule. Adds metadata to the us parameter of any respondent primitive that carries a US reference (Pair.*, USOnly, Differential). Also useful on composed-layer procedures (CER, PIT) where the US is specified in the operant context but drives Pavlovian learning.",
       "scope": ["program", "schedule", "phase"],
@@ -64,9 +62,8 @@
       },
       "reference": "Rescorla, R. A. (1967). Pavlovian conditioning and its proper control procedures. Psychological Review, 74(1), 71-80. https://doi.org/10.1037/h0024109"
     },
-
     "iti": {
-      "description": "Intertrial-interval metadata with jitter. Attachable to Phase or PhaseSequence (shared inheritance); also to trial-based respondent blocks. Distinct from the ITI(distribution, mean) primitive (respondent R13): the primitive is a structural declaration, the annotation carries jitter information (additional detail not required by the primitive's operational definition).",
+      "description": "Intertrial interval of a procedure with trials, operant or respondent, with optional jitter. Attachable to Phase or PhaseSequence (shared inheritance), and to a schedule or respondent block. Distinct from the ITI(distribution, mean) primitive (respondent R13): the primitive is a structural declaration, the annotation carries jitter information (additional detail not required by the primitive's operational definition).",
       "scope": ["program", "schedule", "phase"],
       "positional": null,
       "params": {
@@ -78,7 +75,7 @@
         },
         "mean": {
           "type": "time_value",
-          "required": false,
+          "required": true,
           "description": "Mean ITI duration."
         },
         "jitter": {
@@ -89,11 +86,12 @@
       },
       "errors": {
         "ITI_JITTER_NEGATIVE": "jitter, if specified, must be non-negative",
-        "ITI_MEAN_NONPOSITIVE": "mean, if specified, must be strictly positive"
+        "ITI_MEAN_NONPOSITIVE": "mean, if specified, must be strictly positive",
+        "ITI_MISSING_MEAN": "mean is required",
+        "ITI_INVALID_DISTRIBUTION": "distribution must be fixed, uniform or exponential"
       },
       "reference": "Gallistel, C. R., & Gibbon, J. (2000). Time, rate, and conditioning. Psychological Review, 107(2), 289-344. https://doi.org/10.1037/0033-295X.107.2.289"
     },
-
     "cs_interval": {
       "description": "CS presentation time window. Attachable to Pair primitives (Pair.ForwardDelay, Pair.ForwardTrace, Pair.Simultaneous, Pair.Backward) and to phases hosting these primitives. Makes the CS presentation window explicit for apparatus-verification and for compilation into natural-language Method / Procedure sections. The temporal window is already encoded in the primitive's parameters; cs_interval records it in a reader-friendly form.",
       "scope": ["schedule", "phase"],

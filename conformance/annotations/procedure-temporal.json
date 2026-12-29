@@ -475,5 +475,259 @@
     },
     "expected_diagnostics": ["ALGORITHM_INVALID_N"],
     "_note": "n must be an integer. 2.5 is rejected because int(2.5) != 2.5."
+  },
+  {
+    "id": "temporal_post_blackout_program",
+    "description": "@post_blackout for the whole program",
+    "input": "@post_blackout(duration=5-min)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "post_blackout",
+          "params": {
+            "duration": {
+              "value": 5,
+              "time_unit": "min"
+            }
+          },
+          "kwargs": {
+            "duration": {
+              "value": 5,
+              "time_unit": "min"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "temporal_post_blackout_missing_duration_negative",
+    "description": "@post_blackout without a duration (negative)",
+    "input": "@post_blackout\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "post_blackout"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "POST_BLACKOUT_MISSING_DURATION"
+    ]
+  },
+  {
+    "id": "temporal_iti_fixed",
+    "description": "@iti of a fixed length",
+    "input": "@iti(distribution=\"fixed\", mean=3-s)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "iti",
+          "params": {
+            "distribution": "fixed",
+            "mean": {
+              "value": 3,
+              "time_unit": "s"
+            }
+          },
+          "kwargs": {
+            "distribution": "fixed",
+            "mean": {
+              "value": 3,
+              "time_unit": "s"
+            }
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "temporal_iti_missing_mean_negative",
+    "description": "@iti without a mean (negative)",
+    "input": "@iti(distribution=\"fixed\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "iti",
+          "params": {
+            "distribution": "fixed"
+          },
+          "kwargs": {
+            "distribution": "fixed"
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "ITI_MISSING_MEAN"
+    ]
+  },
+  {
+    "id": "temporal_schedule_level",
+    "description": "@iti and @post_blackout on a schedule",
+    "input": "FR1 @iti(distribution=\"fixed\", mean=3-s) @post_blackout(duration=5-min)",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 1.0,
+        "annotations": [
+          {
+            "type": "Annotation",
+            "keyword": "iti",
+            "params": {
+              "distribution": "fixed",
+              "mean": {
+                "value": 3,
+                "time_unit": "s"
+              }
+            },
+            "kwargs": {
+              "distribution": "fixed",
+              "mean": {
+                "value": 3,
+                "time_unit": "s"
+              }
+            }
+          },
+          {
+            "type": "Annotation",
+            "keyword": "post_blackout",
+            "params": {
+              "duration": {
+                "value": 5,
+                "time_unit": "min"
+              }
+            },
+            "kwargs": {
+              "duration": {
+                "value": 5,
+                "time_unit": "min"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "temporal_random_timer",
+    "description": "@random_timer",
+    "input": "@random_timer(every=4-s, p=0.125)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "random_timer",
+          "params": {
+            "every": {
+              "value": 4,
+              "time_unit": "s"
+            },
+            "p": 0.125
+          },
+          "kwargs": {
+            "every": {
+              "value": 4,
+              "time_unit": "s"
+            },
+            "p": 0.125
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "temporal_random_timer_invalid_p_negative",
+    "description": "@random_timer with p above 1 (negative)",
+    "input": "@random_timer(every=4-s, p=1.5)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "random_timer",
+          "params": {
+            "every": {
+              "value": 4,
+              "time_unit": "s"
+            },
+            "p": 1.5
+          },
+          "kwargs": {
+            "every": {
+              "value": 4,
+              "time_unit": "s"
+            },
+            "p": 1.5
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "RANDOM_TIMER_INVALID_P"
+    ]
   }
 ]

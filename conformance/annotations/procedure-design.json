@@ -1,0 +1,84 @@
+[
+  {
+    "id": "design_all",
+    "description": "@session_days, @exposures and @counterbalance",
+    "input": "@session_days(7) @exposures(3) @counterbalance(\"order of the two tests\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "session_days",
+          "positional": 7
+        },
+        {
+          "type": "Annotation",
+          "keyword": "exposures",
+          "positional": 3
+        },
+        {
+          "type": "Annotation",
+          "keyword": "counterbalance",
+          "positional": "order of the two tests"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "design_session_days_description",
+    "description": "@session_days with a description",
+    "input": "@session_days(\"daily\")\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "session_days",
+          "positional": "daily"
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "design_exposures_zero_negative",
+    "description": "@exposures of 0 (negative)",
+    "input": "@exposures(0)\n\nFR5",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "exposures",
+          "positional": 0
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    },
+    "expected_diagnostics": [
+      "EXPOSURES_INVALID_VALUE"
+    ]
+  }
+]

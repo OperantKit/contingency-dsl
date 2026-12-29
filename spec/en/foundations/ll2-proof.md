@@ -1069,6 +1069,8 @@ The Experiment Layer (grammar.ebnf, `file`, `experiment_body`, `phase_decl`, `pr
 
 `extension_call` starts with `IDENT DOT`. `DOT` follows an identifier nowhere else in the operant grammar, and `Pair` (`Pair.ForwardDelay`) cannot name a module, so this choice is LL(2) as well. Inside its parentheses, an argument is a plain value or a schedule by its first token, and a named argument is recognized by `EQUALS` as the second token, as in annotations.
 
+After `@`, `IDENT DOT` begins the full name of a standard annotation or an annotation of a module, and any other second token leaves the short name. Which of the two it is depends on the identifier alone, because a category (`subjects`, `apparatus`, `procedure`, `measurement`) cannot name a module.
+
 ### §11.1 File-Level Disambiguation
 
 **Decision:** `file → paper | experiment_body | program`

@@ -83,14 +83,27 @@ Subjects / Apparatus / Measurement) と **1:1 で対応する 4 つの推奨ア�
 
 | JEAB カテゴリ | Annotator | Keywords |
 |---|---|---|
-| Procedure | `procedure-annotator` (stimulus + temporal + context sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@context` |
-| Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n` |
-| Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder` |
+| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
+| Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n`, `@sex`, `@age`, `@housing`, `@body_weight`, `@prefeeding`, `@pretraining` |
+| Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder`, `@retracted` |
 | Measurement | `measurement-annotator` | `@session_end`, `@baseline`, `@steady_state` |
 
 これらは DSL プロジェクトが提示する推奨集合であり、プログラム (runtime /
 interpreter) は自由に採用・拡張・置換できる (詳細は
 [design-philosophy.md §4.2](../../spec/ja/design-philosophy.md) を参照)。
+
+### 正式な名前
+
+4 つのカテゴリのアノテーションには、カテゴリから始まる正式な名前があります。短い名前も同じアノテーションを指し、AST も同じです。
+
+```
+@subjects.species("rat")
+@species("rat")
+```
+
+カテゴリは `subjects`・`apparatus`・`procedure`・`measurement` です。どこに属する情報かを読む人に見せたいときに、正式な名前を使います。モジュールのアノテーションは、`import` の後に、必ずモジュール名を付けて `@Module.name` と書きます。
+
+---
 
 ### 1. procedure-annotator/stimulus — どの刺激が関与するか?
 
@@ -101,6 +114,7 @@ interpreter) は自由に採用・拡張・置換できる (詳細は
 | `@reinforcer` | 強化子の宣言 (基本形) | `@reinforcer("food", type="unconditioned", access_duration=3)` |
 | `@sd` | 弁別刺激の同定 | `@sd("red_light", component=1)` |
 | `@brief` | 二次スケジュールの短時間刺激 | `@brief("light", duration=2)` |
+| `@signal` | 強化子と同時に提示する刺激 | `@signal("tone", level="105 dB", duration=0.5-s)` |
 
 **`@reinforcer` の別名:** `@punisher` と `@consequentStimulus` は `@reinforcer` の
 等価な alias。実験者の意図を source に明示したい場合に使用する (例:
@@ -145,8 +159,9 @@ Conc(VI 30-s, VI 60-s, COD=2-s)
 | `@clock` | 時間単位の宣言 | `@clock(unit="s")` |
 | `@warmup` | セッション前のウォームアップ期間 | `@warmup(duration=60)` |
 | `@algorithm` | スケジュール値生成アルゴリズム | `@algorithm("fleshler-hoffman", n=12)` |
-| `@iti` | 試行間間隔 (Inter-Trial Interval) | `@iti(duration=10)` |
+| `@iti` | 試行間間隔 (Inter-Trial Interval) | `@iti(distribution="fixed", mean=10-s)` |
 | `@post_blackout` | 強化後ブラックアウト (強化子アクセス終了後の非活性期間) | `@post_blackout(duration=2)` |
+| `@random_timer` | ランダム間隔の作り方。一定の秒数ごとに、確率 p で強化子を用意する | `@random_timer(every=1-s, p=0.0333)` |
 
 注: `@blackout` と `@cod` は当初 temporal annotation として提案されたが、随伴性構造に直接影響するため**コア文法にキーワード引数として昇格済み**(`BO=5-s`, `COD=2-s`)。
 
@@ -157,7 +172,7 @@ VI 30-s
   @clock(unit="s")
   @algorithm("fleshler-hoffman", n=12, seed=42)
   @warmup(duration=60)
-  @iti(duration=10)
+  @iti(distribution="fixed", mean=10-s)
   @post_blackout(duration=2)
 ```
 
@@ -236,6 +251,16 @@ phase MagazineTraining:
 
 ---
 
+#### procedure-annotator/design — 条件をどう行ったか?
+
+| キーワード | 目的 | 例 |
+|---------|---------|---------|
+| `@session_days` | セッションを行う週の日数 | `@session_days(7)` |
+| `@exposures` | その条件を行った回数 | `@exposures(3)` |
+| `@counterbalance` | 被験体間でカウンターバランスしたもの | `@counterbalance("order of the two tests")` |
+
+---
+
 ### 4. subjects-annotator — 被験体は誰か?
 
 被験体の**生物学的条件と動機づけ操作 (MO)**を宣言する。
@@ -247,6 +272,12 @@ phase MagazineTraining:
 | `@deprivation` | 確立操作の宣言 | `@deprivation(hours=22, target="food")` |
 | `@history` | 実験経験歴 | `@history("naive")` |
 | `@n` | 個体数 | `@n(6)` |
+| `@body_weight` | 実験中に保つ体重 | `@body_weight("80%", basis="free-feeding", tolerance="15 g")` |
+| `@pretraining` | 最初のフェーズより前の訓練 | `@pretraining(magazine=2, lever=3, criterion="50 presses/session")` |
+| `@sex` | 性別 | `@sex("male")` |
+| `@age` | 開始時の齢 | `@age("3 months")` |
+| `@housing` | セッション外の飼育 | `@housing("individual", light_dark="12:12")` |
+| `@prefeeding` | セッション前の給餌 | `@prefeeding(amount="30 g", before=30-min)` |
 
 **例: 標準的なラットのオペラント実験**
 
@@ -282,7 +313,8 @@ FR 5
 | `@chamber` | 実験チャンバーのモデル | `@chamber("med-associates", model="ENV-007")` |
 | `@interface` | HW インターフェース | `@interface("serial", port="/dev/ttyUSB0")` |
 | `@hardware` | 物理ハードウェアバックエンド | `@hardware("teensy41")` — シミュレーション時は省略 |
-| `@feeder` | 強化子提示装置の物理仕様 | `@feeder("pellet_dispenser", min_cycle=0.5)` |
+| `@feeder` | 強化子を提示する装置 | `@feeder("hopper", min_cycle=0.5, position="below the key", light="white")` |
+| `@retracted` | 引き込んだオペランダム | `@retracted("left_lever", during="the intertrial interval")` |
 
 **例: 物理実験のセットアップ**
 
@@ -406,7 +438,7 @@ Phase(
 @clock(unit="s")
 @algorithm("fleshler-hoffman", n=12, seed=42)
 @warmup(duration=300)
-@iti(duration=10)
+@iti(distribution="fixed", mean=10-s)
 @post_blackout(duration=2)
 @reinforcer("sucrose", concentration="10%", access_duration=3)
 

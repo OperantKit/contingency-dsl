@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://operantkit.dev/contingency-dsl/schema/annotations/procedure-design.schema.json",
+  "title": "procedure-annotator/design",
+  "description": "JEAB Procedure category, design sub-annotator. Declares how the conditions of an experiment were run: days of sessions, repeated exposures and counterbalancing.",
+  "category": "Procedure",
+  "sub_annotator": "design",
+  "version": "1.0",
+  "status": "Schema Design",
+  "keywords": {
+    "session_days": {
+      "description": "Days with a session.",
+      "scope": ["program"],
+      "positional": {
+        "type": ["integer", "string"],
+        "minimum": 1,
+        "maximum": 7,
+        "required": true,
+        "description": "Days per week, or a description (e.g., 'daily')"
+      },
+      "params": {},
+      "reference": null
+    },
+    "exposures": {
+      "description": "How many times a condition was given.",
+      "scope": ["program", "phase"],
+      "positional": {
+        "type": "integer",
+        "minimum": 1,
+        "required": true,
+        "description": "The number of times"
+      },
+      "params": {},
+      "reference": null
+    },
+    "counterbalance": {
+      "description": "What was counterbalanced across subjects.",
+      "scope": ["program", "phase"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "What was counterbalanced (e.g., 'order of the two tests')"
+      },
+      "params": {},
+      "reference": null
+    }
+  }
+}

@@ -7,7 +7,6 @@
   "sub_annotator": "temporal",
   "version": "1.0",
   "status": "Schema Design",
-
   "keywords": {
     "clock": {
       "description": "Time unit declaration for the session.",
@@ -40,7 +39,11 @@
     "algorithm": {
       "description": "Schedule value generation algorithm. Specifies how interval/ratio values are generated for variable schedules.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true, "description": "Algorithm name (e.g., 'fleshler-hoffman', 'arithmetic')" },
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "Algorithm name (e.g., 'fleshler-hoffman', 'arithmetic')"
+      },
       "params": {
         "n": {
           "type": ["integer", "null"],
@@ -56,6 +59,45 @@
         }
       },
       "reference": "Fleshler, M., & Hoffman, H. S. (1962). A progression for generating variable-interval schedules. Journal of the Experimental Analysis of Behavior, 5(4), 529-530."
+    },
+    "post_blackout": {
+      "description": "Blackout after each reinforcer. It starts when the access to the reinforcer ends, and the schedule is not in effect during it. The blackout between the components of a multiple schedule is the BO parameter of the schedule, not this annotation.",
+      "scope": ["program", "schedule", "phase"],
+      "positional": null,
+      "params": {
+        "duration": {
+          "type": ["time_value", "number"],
+          "exclusiveMinimum": 0,
+          "required": true,
+          "description": "Duration of the blackout. A number without a unit is in the unit of @clock (seconds by default)"
+        }
+      },
+      "errors": {
+        "POST_BLACKOUT_MISSING_DURATION": "duration is required",
+        "POST_BLACKOUT_INVALID_DURATION": "duration must be strictly positive"
+      },
+      "reference": null
+    },
+    "random_timer": {
+      "description": "How the values of a random interval schedule are generated: every so many seconds, a reinforcer is set up with probability p. The counterpart of @algorithm for a random interval schedule made with a probability gate.",
+      "scope": ["program", "schedule", "phase"],
+      "positional": null,
+      "params": {
+        "every": {
+          "type": ["time_value", "number"],
+          "exclusiveMinimum": 0,
+          "required": true,
+          "description": "Time between two draws. A number without a unit is in the unit of @clock (seconds by default)"
+        },
+        "p": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "required": true,
+          "description": "Probability at each draw"
+        }
+      },
+      "reference": null
     }
   }
 }

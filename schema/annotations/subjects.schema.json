@@ -6,19 +6,24 @@
   "category": "Subjects",
   "version": "1.0",
   "status": "Schema Design",
-
   "keywords": {
     "species": {
       "description": "Species declaration.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {},
       "reference": null
     },
     "strain": {
       "description": "Strain declaration.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {},
       "reference": null
     },
@@ -44,15 +49,127 @@
     "history": {
       "description": "Experimental experience history.",
       "scope": ["program"],
-      "positional": { "type": "string", "required": true },
+      "positional": {
+        "type": "string",
+        "required": true
+      },
       "params": {},
       "reference": null
     },
     "n": {
       "description": "Number of subjects.",
       "scope": ["program"],
-      "positional": { "type": "integer", "minimum": 1, "required": true },
+      "positional": {
+        "type": "integer",
+        "minimum": 1,
+        "required": true
+      },
       "params": {},
+      "reference": null
+    },
+    "body_weight": {
+      "description": "Body weight at which the subjects are kept, as an establishing operation.",
+      "scope": ["program"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The level, as written in the Method section (e.g., '80%', '80-85%', '350 g')"
+      },
+      "params": {
+        "basis": {
+          "type": "string",
+          "required": false,
+          "description": "The weight that the level refers to (e.g., 'free-feeding')"
+        },
+        "tolerance": {
+          "type": "string",
+          "required": false,
+          "description": "Accepted deviation from the level (e.g., '15 g')"
+        }
+      },
+      "reference": null
+    },
+    "pretraining": {
+      "description": "Training given before the first phase, such as magazine training and shaping. At least one parameter is required. The experience that the subjects had before the experiment belongs to @history.",
+      "scope": ["program"],
+      "positional": null,
+      "params": {
+        "magazine": {
+          "type": ["number", "string"],
+          "minimum": 0,
+          "required": false,
+          "description": "Magazine training: a number of days, or a description"
+        },
+        "lever": {
+          "type": ["number", "string"],
+          "minimum": 0,
+          "required": false,
+          "description": "Training of the lever press: a number of days, or a description"
+        },
+        "criterion": {
+          "type": "string",
+          "required": false,
+          "description": "Criterion that ended the training"
+        }
+      },
+      "reference": null
+    },
+    "sex": {
+      "description": "Sex of the subjects.",
+      "scope": ["program"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The sex (e.g., 'male')"
+      },
+      "params": {},
+      "reference": null
+    },
+    "age": {
+      "description": "Age of the subjects at the start of the experiment.",
+      "scope": ["program"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "The age, as written in the Method section (e.g., '3 months')"
+      },
+      "params": {},
+      "reference": null
+    },
+    "housing": {
+      "description": "Housing of the subjects between sessions.",
+      "scope": ["program"],
+      "positional": {
+        "type": "string",
+        "required": true,
+        "description": "How they were housed (e.g., 'individual', 'groups of four')"
+      },
+      "params": {
+        "light_dark": {
+          "type": "string",
+          "required": false,
+          "description": "Hours of light and dark (e.g., '12:12')"
+        }
+      },
+      "reference": null
+    },
+    "prefeeding": {
+      "description": "Food given before a session, as an establishing operation.",
+      "scope": ["program", "phase"],
+      "positional": null,
+      "params": {
+        "amount": {
+          "type": "string",
+          "required": true,
+          "description": "Amount of food (e.g., '30 g')"
+        },
+        "before": {
+          "type": ["time_value", "number"],
+          "minimum": 0,
+          "required": false,
+          "description": "Time from the feeding to the start of the session. A number without a unit is in the unit of @clock (seconds by default)"
+        }
+      },
       "reference": null
     }
   }

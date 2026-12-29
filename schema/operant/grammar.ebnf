@@ -566,7 +566,13 @@ escape_kw         ::= "SafeDuration"
 ;                     program.annotations[key]  otherwise
 
 annotated_schedule ::= schedule annotation*
-annotation         ::= "@" (annotation_name | module_name "." member_name) ("(" annotation_args ")")?
+annotation         ::= "@" (annotation_name | category "." annotation_name | module_name "." member_name)
+                       ("(" annotation_args ")")?
+category           ::= "subjects" | "apparatus" | "procedure" | "measurement"
+
+; "@category.name" is the full name of a standard annotation. "@name" is the
+; same annotation: both give the AST keyword "name". A name that is not in the
+; category is a ParseError. A category cannot name a module.
 
 ; "@Module.name" is an annotation of an imported module. Its AST keyword is
 ; "Module.name"; UNDECLARED_IMPORT applies as for extension_call.
@@ -647,20 +653,25 @@ string_literal     ::= '"' [^"]* '"'
 ; a reader can tell the JEAB category from the annotator name alone.
 ; Programs MAY categorize differently; this list is advisory.
 ;
-;   procedure-annotator   → Procedure   (composed of three sub-annotators)
+;   procedure-annotator   → Procedure   (composed of four sub-annotators)
 ;     ├── stimulus        : "reinforcer" (aliases: "punisher",
-;     │                     "consequentStimulus") | "sd" | "brief"
-;     ├── temporal        : "clock" | "warmup" | "algorithm"
-;     └── context         : "context"    (environmental context for renewal/ABA designs; Bouton, 2002)
+;     │                     "consequentStimulus") | "sd" | "brief" | "signal"
+;     ├── temporal        : "clock" | "warmup" | "algorithm" | "post_blackout" | "iti"
+;     │                     | "random_timer"
+;     ├── context         : "context"    (environmental context for renewal/ABA designs; Bouton, 2002)
+;     └── design          : "session_days" | "exposures" | "counterbalance"
 ;
 ;   subjects-annotator    → Subjects    : "species" | "strain" | "deprivation"
-;                                        | "history" | "n"
+;                                        | "history" | "n" | "sex" | "age" | "housing"
+;                                        | "body_weight" | "prefeeding" | "pretraining"
 ;
 ;   apparatus-annotator   → Apparatus   : "chamber" | "operandum" | "interface" | "hardware" (alias: "hw")
+;                                        | "feeder" | "retracted"
 ;
 ;   measurement-annotator → Measurement : "session_end" | "baseline" | "steady_state"
 ;                                      | "dependent_measure" | "training_volume" | "microstructure"
 ;                                      | "phase_end" | "logging" | "iri_window" | "warmup_exclude"
+;                                      | "session" | "probe_policy"
 ;                                        (complete measurement vocabulary)
 ;
 ; Extensions (do not map to the four JEAB categories):
