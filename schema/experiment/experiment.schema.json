@@ -32,6 +32,11 @@
       "description": "A publication containing one or more experiments. Paper-level `shared_annotations` are inherited by every experiment; per-experiment annotations inside each Experiment.body override shared annotations by keyword (same scoping rule as PhaseSequence.shared_annotations vs per-Phase annotations). When no annotation is common across experiments, `shared_annotations` is empty and each Experiment body declares its own annotations independently.",
       "properties": {
         "type": { "const": "Paper" },
+        "imports": {
+          "type": "array",
+          "description": "Modules the file imports, in order. Optional field: absent = no imports. Imports of the paper apply to every experiment.",
+          "items": { "$ref": "../operant/ast.schema.json#/$defs/Import" }
+        },
         "shared_annotations": {
           "type": "array",
           "items": { "$ref": "../operant/ast.schema.json#/$defs/Annotation" },

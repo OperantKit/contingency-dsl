@@ -22,10 +22,10 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | **Operant-Trial-Based** | 3 | 121 | ✅ Full coverage |
 | **Respondent** | 7 | 34 | ✅ Full coverage |
 | **Composed** | 3 | 3 | ✅ Full coverage |
-| **Experiment** | 5 | 70 | ✅ Full coverage |
+| **Experiment** | 6 | 96 | ✅ Full coverage |
 | **Annotations** | 11 | 241 | ✅ Full coverage (incl. respondent-annotator extension stub) |
 | **Representations (T-τ)** | 5 | 42 | ✅ Full coverage |
-| **Total** | **57** | **1158** | |
+| **Total** | **58** | **1184** | |
 
 ---
 
@@ -116,6 +116,9 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | E14 | `number_list` | `experiment/progressive-training.json` | 5 elements: `progressive_single_variable`; 7: `progressive_fixed_sessions`; 4: `progressive_multi_variable` | ✅ |
 | E15 | `shaping_decl` (Skinner) | `experiment/shaping.json` | `shaping_artful_minimal`, `shaping_artful_with_approximations`, `shaping_artful_with_custom_criterion`, `shaping_percentile_force`, `shaping_staged`, `shaping_mixed_with_other_phases` | ✅ 6 cases |
 | E16 | `shaping_meta` | `experiment/shaping.json` | target: `shaping_artful_minimal`; method+approximations: `shaping_artful_with_approximations`; dimension+percentile_*: `shaping_percentile_force`; stages: `shaping_staged` | ✅ |
+| E17 | `import_decl` | `experiment/import.json` | `import_name_only`, `import_with_source`, `import_before_phases`, `import_before_experiments`, `error_duplicate_import`, `error_import_after_schedule` | ✅ |
+| E18 | `extension_call` | `experiment/import.json` | `extension_schedule`, `extension_schedule_argument_kinds`, `extension_schedule_in_compound`, `error_schedule_without_import` | ✅ |
+| E19 | `annotation` (module member) | `experiment/import.json` | `extension_annotation`, `extension_annotation_on_schedule`, `error_annotation_without_import` | ✅ |
 
 **Summary:** 14 productions; all with dedicated coverage.
 

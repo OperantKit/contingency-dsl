@@ -25,7 +25,7 @@ The distinction between contingent and non-contingent (response-independent) arr
 
 ## 2. Determinism of the Grammar
 
-**Proposition 1 (Syntactic determinism).** For any valid source string `s`, the DSL grammar admits exactly one parse tree. This is established by the LL(2) proof in `ll2-proof.md`: every decision point is LL(1) except one local LL(2) decision inside operant compound `arg_list`; no decision point admits multiple alternatives.
+**Proposition 1 (Syntactic determinism).** For any valid source string `s`, the DSL grammar admits exactly one parse tree. This is established by the LL(2) proof in `ll2-proof.md`: every decision point is LL(1) except the LL(2) decisions inside operant compound `arg_list`, at an import, and at a module member; no decision point admits multiple alternatives.
 
 **Proposition 2 (Semantic determinism).** Given a parse tree and a canonical initial state `σ₀`, the semantic analysis phase produces a unique resolved AST. The three-phase pipeline (§4 of `foundations/grammar.md`) is total: each phase transition is either total success (producing the next-phase AST) or total failure (reporting an error list with no AST). No phase introduces nondeterminism.
 

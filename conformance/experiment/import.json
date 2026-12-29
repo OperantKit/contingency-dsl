@@ -1,0 +1,601 @@
+[
+  {
+    "id": "import_name_only",
+    "description": "An import with no source",
+    "input": "import HumanExperiment\n\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "HumanExperiment"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "import_with_source",
+    "description": "The source string is kept as written",
+    "input": "import Variability from \"github.com/example/Variability@1.0\"\n\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Variability",
+          "source": "github.com/example/Variability@1.0"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "import_url_with_fragment",
+    "description": "A URL is an ordinary string, including '--'",
+    "input": "import Lab from \"https://example.org/a--b/#lab\"\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Lab",
+          "source": "https://example.org/a--b/#lab"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "import_several_with_comments",
+    "description": "Imports keep their order",
+    "input": "-- header\nimport A\nimport B from \"example.org/b@2\"\n\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "A"
+        },
+        {
+          "type": "Import",
+          "name": "B",
+          "source": "example.org/b@2"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "import_lowercase_name",
+    "description": "A module name may begin with a lowercase letter",
+    "input": "import respondent_tier_b\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "respondent_tier_b"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "import_word_as_binding",
+    "description": "'import' is not reserved: a binding may still use it",
+    "input": "let import = FR 5\nimport",
+    "expected": {
+      "type": "Program",
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "R",
+        "value": 5.0
+      }
+    }
+  },
+  {
+    "id": "extension_schedule",
+    "description": "A schedule from an imported module, parsed without its definition",
+    "input": "import Variability\n\nVariability.Threshold(0.5, length=4)",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Variability"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "ExtensionCall",
+        "module": "Variability",
+        "name": "Threshold",
+        "args": [
+          0.5
+        ],
+        "params": {
+          "length": 4
+        }
+      }
+    }
+  },
+  {
+    "id": "extension_schedule_no_arguments",
+    "description": "The parentheses are required and may be empty",
+    "input": "import M\nM.Go()",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "M"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "ExtensionCall",
+        "module": "M",
+        "name": "Go",
+        "args": [],
+        "params": {}
+      }
+    }
+  },
+  {
+    "id": "extension_schedule_argument_kinds",
+    "description": "Numbers, durations, strings, booleans, arrays, and schedules",
+    "input": "import M\nM.Go(-1, 5-s, \"a\", true, [1, 2], FR 5, then=Conc(VI 30-s, EXT))",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "M"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "ExtensionCall",
+        "module": "M",
+        "name": "Go",
+        "args": [
+          -1,
+          {
+            "value": 5,
+            "time_unit": "s"
+          },
+          "a",
+          true,
+          [
+            1,
+            2
+          ],
+          {
+            "type": "Atomic",
+            "dist": "F",
+            "domain": "R",
+            "value": 5.0
+          }
+        ],
+        "params": {
+          "then": {
+            "type": "Compound",
+            "combinator": "Conc",
+            "components": [
+              {
+                "type": "Atomic",
+                "dist": "V",
+                "domain": "I",
+                "value": 30.0,
+                "time_unit": "s"
+              },
+              {
+                "type": "Special",
+                "kind": "EXT"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "extension_schedule_in_compound",
+    "description": "An extension schedule is a schedule wherever one is allowed",
+    "input": "import M\nChain(M.Go(3), FR 5)",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "M"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Compound",
+        "combinator": "Chain",
+        "components": [
+          {
+            "type": "ExtensionCall",
+            "module": "M",
+            "name": "Go",
+            "args": [
+              3
+            ],
+            "params": {}
+          },
+          {
+            "type": "Atomic",
+            "dist": "F",
+            "domain": "R",
+            "value": 5.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "extension_annotation",
+    "description": "An annotation from an imported module keeps the module in its keyword",
+    "input": "import Lab\n\n@Lab.housing(\"individual\", days=3)\nFI 15-min",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Lab"
+        }
+      ],
+      "program_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "Lab.housing",
+          "positional": "individual",
+          "params": {
+            "days": 3
+          }
+        }
+      ],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min"
+      }
+    }
+  },
+  {
+    "id": "extension_annotation_on_schedule",
+    "description": "The same form after a schedule",
+    "input": "import Lab\nFI 15-min @Lab.note(\"x\")",
+    "expected": {
+      "type": "Program",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Lab"
+        }
+      ],
+      "program_annotations": [],
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Atomic",
+        "dist": "F",
+        "domain": "I",
+        "value": 15.0,
+        "time_unit": "min",
+        "annotations": [
+          {
+            "type": "Annotation",
+            "keyword": "Lab.note",
+            "positional": "x"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "import_before_phases",
+    "description": "Imports of a phase sequence",
+    "input": "import Variability\n\n@Variability.criterion(\"fixed\")\nphase Baseline:\n  sessions = 10\n  VI 60-s\n\nphase Test:\n  sessions = 40\n  Variability.Threshold(0.5, length=4)\n  @Variability.note(\"x\")",
+    "expected": {
+      "type": "PhaseSequence",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "Variability"
+        }
+      ],
+      "shared_annotations": [
+        {
+          "type": "Annotation",
+          "keyword": "Variability.criterion",
+          "positional": "fixed"
+        }
+      ],
+      "phases": [
+        {
+          "type": "Phase",
+          "label": "Baseline",
+          "criterion": {
+            "type": "FixedSessions",
+            "count": 10
+          },
+          "schedule": {
+            "type": "Atomic",
+            "dist": "V",
+            "domain": "I",
+            "value": 60.0,
+            "time_unit": "s"
+          }
+        },
+        {
+          "type": "Phase",
+          "label": "Test",
+          "criterion": {
+            "type": "FixedSessions",
+            "count": 40
+          },
+          "schedule": {
+            "type": "ExtensionCall",
+            "module": "Variability",
+            "name": "Threshold",
+            "args": [
+              0.5
+            ],
+            "params": {
+              "length": 4
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "import_before_experiments",
+    "description": "Imports of a paper apply to every experiment",
+    "input": "import M\n\nexperiment 1:\n  M.Go(1)\n\nexperiment 2:\n  M.Go(2)",
+    "expected": {
+      "type": "Paper",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "M"
+        }
+      ],
+      "shared_annotations": [],
+      "experiments": [
+        {
+          "type": "Experiment",
+          "label": "1",
+          "body": {
+            "type": "Program",
+            "program_annotations": [],
+            "param_decls": [],
+            "bindings": [],
+            "schedule": {
+              "type": "ExtensionCall",
+              "module": "M",
+              "name": "Go",
+              "args": [
+                1
+              ],
+              "params": {}
+            }
+          }
+        },
+        {
+          "type": "Experiment",
+          "label": "2",
+          "body": {
+            "type": "Program",
+            "program_annotations": [],
+            "param_decls": [],
+            "bindings": [],
+            "schedule": {
+              "type": "ExtensionCall",
+              "module": "M",
+              "name": "Go",
+              "args": [
+                2
+              ],
+              "params": {}
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "import_used_in_progressive",
+    "description": "A generated phase can use an imported schedule",
+    "input": "import M\nprogressive Train:\n  steps n = [1, 2]\n  sessions = 3\n  M.Go({n})",
+    "expected": {
+      "type": "PhaseSequence",
+      "imports": [
+        {
+          "type": "Import",
+          "name": "M"
+        }
+      ],
+      "shared_annotations": [],
+      "phases": [
+        {
+          "type": "Phase",
+          "label": "Train_1",
+          "criterion": {
+            "type": "FixedSessions",
+            "count": 3
+          },
+          "schedule": {
+            "type": "ExtensionCall",
+            "module": "M",
+            "name": "Go",
+            "args": [
+              1
+            ],
+            "params": {}
+          }
+        },
+        {
+          "type": "Phase",
+          "label": "Train_2",
+          "criterion": {
+            "type": "FixedSessions",
+            "count": 3
+          },
+          "schedule": {
+            "type": "ExtensionCall",
+            "module": "M",
+            "name": "Go",
+            "args": [
+              2
+            ],
+            "params": {}
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "error_schedule_without_import",
+    "description": "A dotted schedule needs its import",
+    "input": "Variability.Threshold(0.5)",
+    "error": {
+      "type": "SemanticError",
+      "code": "UNDECLARED_IMPORT"
+    }
+  },
+  {
+    "id": "error_annotation_without_import",
+    "description": "A dotted annotation needs its import",
+    "input": "@Lab.housing(\"individual\")\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "UNDECLARED_IMPORT"
+    }
+  },
+  {
+    "id": "error_duplicate_import",
+    "description": "One name, one module",
+    "input": "import M from \"a\"\nimport M from \"b\"\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "DUPLICATE_IMPORT"
+    }
+  },
+  {
+    "id": "error_import_reserved_name",
+    "description": "A standard name cannot be the name of a module",
+    "input": "import Pair\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "IMPORT_RESERVED_NAME"
+    }
+  },
+  {
+    "id": "error_import_reserved_keyword",
+    "description": "A schedule type cannot be the name of a module",
+    "input": "import FR\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "IMPORT_RESERVED_NAME"
+    }
+  },
+  {
+    "id": "error_import_empty_source",
+    "description": "A source says something",
+    "input": "import M from \"\"\nFI 15-min",
+    "error": {
+      "type": "SemanticError",
+      "code": "IMPORT_EMPTY_SOURCE"
+    }
+  },
+  {
+    "id": "error_extension_schedule_without_parentheses",
+    "description": "A module member is always written with parentheses",
+    "input": "import M\nM.Go",
+    "error": "ParseError"
+  },
+  {
+    "id": "error_import_after_schedule",
+    "description": "Imports come first",
+    "input": "FI 15-min\nimport M",
+    "error": "ParseError"
+  },
+  {
+    "id": "error_import_after_annotation",
+    "description": "Imports come before annotations",
+    "input": "@species(\"rat\")\nimport M\nFI 15-min",
+    "error": "ParseError"
+  },
+  {
+    "id": "error_only_import",
+    "description": "An import alone is not a program",
+    "input": "import M\n",
+    "error": "ParseError"
+  }
+]

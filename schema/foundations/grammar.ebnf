@@ -40,7 +40,10 @@
 ; productions from within its per-procedure schemas (no separate grammar
 ; file; see schema/composed/*.schema.json).
 
-file          ::= experiment | program
+file          ::= import_decl* (experiment | program)
+
+import_decl   ::= "import" module_name ("from" string_literal)?
+module_name   ::= [a-zA-Z_] [a-zA-Z0-9_]*
 
 program       ::= program_annotation* param_decl* binding* expr
 

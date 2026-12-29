@@ -11,6 +11,11 @@
       "description": "Ordered sequence of experimental phases. Each Phase inherits shared_annotations unless overridden by phase_annotations. This models the JEAB convention where Subjects and Apparatus sections are written once and Procedure describes each phase sequentially.",
       "properties": {
         "type": { "const": "PhaseSequence" },
+        "imports": {
+          "type": "array",
+          "description": "Modules the file imports, in order. Optional field: absent = no imports.",
+          "items": { "$ref": "../operant/ast.schema.json#/$defs/Import" }
+        },
         "shared_annotations": {
           "type": "array",
           "items": { "$ref": "../operant/ast.schema.json#/$defs/Annotation" },

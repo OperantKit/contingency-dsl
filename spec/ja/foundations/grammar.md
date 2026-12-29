@@ -2,7 +2,7 @@
 
 > contingency-dsl 基盤層の一部。パラダイム中立な CFG / LL(2) 構造、メタ文法、トークン型、構文木の規約、識別子の規約を定義する。オペラント固有のスケジュール産出規則は `operant/grammar.md` に、レスポンデント固有の産出規則は `respondent/grammar.md` に置く。
 
-**関連文書:** [LL(2) 形式的証明](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ 集合、LL(2) 構文解析表、曖昧性のなさの証明、パラダイム保存の証明。この文法には LL(2) 決定点が 1 箇所しか存在しない (オペラント合成の `arg_list` 中の `PosTail` のみ)。他のすべての決定点は LL(1) である。
+**関連文書:** [LL(2) 形式的証明](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ 集合、LL(2) 構文解析表、曖昧性のなさの証明、パラダイム保存の証明。中核のスケジュール式の LL(2) 決定点は 1 箇所 (オペラント合成の `arg_list` 中の `PosTail`) で、import とモジュールの名前がさらに 2 箇所を加える (証明の §11.0)。他のすべての決定点は LL(1) である。
 
 ---
 
@@ -22,7 +22,10 @@ DSL 文法は、基盤層レベルで次の 4 つの基準を満たす。
 以下の BNF 断片は、対象パラダイムがオペラント (三項随伴性) かレスポンデント (二項随伴性) かに**依存しない**部分である。パラダイム固有の産出規則 (`ScheduleExpr`、`PairExpr` 等) は、各層の仕様でこの骨格を拡張する。
 
 ```bnf
-<file>          ::= <experiment> | <program>
+<file>          ::= <import>* (<experiment> | <program>)
+
+<import>        ::= "import" <module_name> ("from" <string_literal>)?
+<module_name>   ::= [a-zA-Z_][a-zA-Z0-9_]*
 
 <program>       ::= <program_annotation>* <param_decl>* <binding>* <expr>
 <expr>          ::= <paradigm_specific_expr>        -- 各層で定義
@@ -45,6 +48,30 @@ DSL 文法は、基盤層レベルで次の 4 つの基準を満たす。
 **識別子の命名制約.** 識別子は ASCII の小文字またはアンダースコア (`[a-z_]`) で始まり、それに続く文字は任意の ASCII 文字・数字・アンダースコアでなければならない。これにより、DSL のキーワードおよびスケジュール型プレフィックス (すべて大文字で始まる) と語彙的に重ならないことが保証される。各層は `<reserved>` を自層のキーワード集合で拡張する。全層にわたる和集合は `<ident>` の正規集合と非交差である。
 
 **将来予約.** `def` は、パラメータ付きテンプレート導入時の識別子衝突を防ぐため、基盤層レベルで予約されている。`architecture.md §4.4` を参照。
+
+**import.** ファイルは、ほかのすべてより前に import を書いて始めてよい。import は、モジュールが定義する名前をそのファイルで使うことを宣言する。
+
+```
+import Variability from "github.com/example/Variability@1.0"
+import Lab
+
+@Lab.housing("individual")
+Variability.Threshold(0.5, length=4)
+```
+
+- **モジュール名は必ず書く。** スケジュールは `Module.Name(...)`、注釈は `@Module.name(...)` と書く。2 つのモジュールが同じ名前を定義してもよく、標準の言語に後から名前が増えても、既存のファイルの意味は変わらない。
+- **出どころは省略でき、書かれたまま残す。** モジュールの場所と、使った版を示す。名前だけでは定義を特定できないので、公表する手続きには書くことを勧める。
+- **読むだけでは何も読み込まない。** パーサは出どころを取得・実行してはならない。モジュールが無くてもファイルは読める。スケジュールは、引数を書かれたまま持つ `ExtensionCall` ノードになる。意味を必要とする道具 (実行エンジン・変換器) は、そのノードを飛ばさず、モジュールに対応していないと報告しなければならない。
+- **標準の名前に import は要らない。** `annotations/` の注釈は、モジュール名を付けずに書く。
+
+`import` と `from` は予約語ではない。ファイルの先頭でだけキーワードになる。`import` は語が続くとき、`from` は文字列が続くときである。
+
+| エラーコード | 分類 | 条件 |
+|---|---|---|
+| `UNDECLARED_IMPORT` | SemanticError | `Module.` を使っているが、ファイルが `Module` を import していない |
+| `DUPLICATE_IMPORT` | SemanticError | 同じモジュール名を 2 回 import している |
+| `IMPORT_RESERVED_NAME` | SemanticError | モジュール名が標準の言語の名前 (`FR`、`Pair`、`let` など) である |
+| `IMPORT_EMPTY_SOURCE` | SemanticError | 出どころが空の文字列である |
 
 ## 3. トークン型
 
@@ -135,7 +162,7 @@ let treatment = <expr_2>
 
 ## 8. LL(2) 性 (基盤レベル)
 
-上記の文法骨格は、すべての決定点で LL(1) である。DSL 全体で唯一の LL(2) 決定点はオペラント合成の `arg_list` (`PosTail` の曖昧性解消) 内部に存在し、これはオペラント層にローカルであって基盤骨格を汚染しない。形式的証明は `ll2-proof.md` を参照。
+上記の文法骨格は、`<import>` を除くすべての決定点で LL(1) である。`<import>` は、語 `import` を識別子と見分けるために 2 つ目のトークンを要する (LL(2)。`ll2-proof.md` の §11.0)。中核のスケジュール式で唯一の LL(2) 決定点はオペラント合成の `arg_list` (`PosTail` の曖昧性解消) 内部に存在し、これはオペラント層にローカルであって基盤骨格を汚染しない。形式的証明は `ll2-proof.md` を参照。
 
 ## 参考文献
 

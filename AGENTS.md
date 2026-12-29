@@ -15,7 +15,7 @@ This repository contains no code. To parse the notation in Python, use contingen
 - One grammar covers compound schedules, changeover delay (including direction-specific COD), limited hold, second-order schedules, aversive control, stateful and trial-based schedules, respondent primitives, multi-phase experiments, and annotations.
 - `spec/en/foundations/ll2-proof.md` shows that the core schedule grammar is LL(2) and unambiguous.
 - JSON Schema files (Draft 2020-12) under `schema/` define the AST, so serialized schedules can be validated without a parser.
-- 1,065 conformance cases in 57 JSON files pin the expected AST or error for each input, so independent parsers can be checked against the same cases.
+- 1,184 conformance cases in 58 JSON files pin the expected AST or error for each input, so independent parsers can be checked against the same cases.
 - Annotation keywords (`@reinforcer`, `@sd`, `@cs`, `@us`, `@species`, `@apparatus`, and others) follow Method-section categories (Subjects / Apparatus / Procedure / Measurement) and are defined in `annotations/` and `schema/annotations/`.
 
 ## Why not a 50-line hand-written parser?

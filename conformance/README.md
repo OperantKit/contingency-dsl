@@ -164,6 +164,7 @@ Three fixtures (CER, PIT, two-process), each using both vocabularies. See `compo
 | `phase.json` | Phase declarations (ABA, stability criteria, `use` references, shared annotations) |
 | `progressive-training.json` | ProgressiveTraining expansion (single/multi-variable, mixed with phases, parametric, interleave, advance conditions) |
 | `shaping.json` | Skinner Shaping (artful / percentile / staged methods; error cases) |
+| `import.json` | Imports, schedules and annotations of an imported module, and their errors |
 | `errors.json` | Experiment-layer semantic errors (constraints 63–82, including R-4 progressive_advance errors) |
 
 ### equivalence/

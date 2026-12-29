@@ -2,7 +2,7 @@
 
 > Part of the contingency-dsl foundations layer. Defines the paradigm-neutral CFG / LL(2) structure, meta-grammar, token types, parse-tree conventions, and identifier conventions. Operant-specific schedule productions live in `operant/grammar.md`; respondent-specific productions in `respondent/grammar.md`.
 
-**Companion document:** [LL(2) Formal Proof](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof, and paradigm-preservation proofs. The grammar has exactly one LL(2) decision point (`PosTail` in compound `arg_list`); all other decision points are LL(1).
+**Companion document:** [LL(2) Formal Proof](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof, and paradigm-preservation proofs. The grammar has one LL(2) decision point in the core schedule expressions (`PosTail` in compound `arg_list`); imports and module members add two more (§11.0 of the proof); all other decision points are LL(1).
 
 ---
 
@@ -22,7 +22,10 @@ These principles are paradigm-neutral: they hold for operant schedule expression
 The following BNF fragment is the portion that does **not** depend on whether the target paradigm is operant (three-term) or respondent (two-term). Paradigm-specific productions (`ScheduleExpr`, `PairExpr`, etc.) extend this skeleton in the respective layer specifications.
 
 ```bnf
-<file>          ::= <experiment> | <program>
+<file>          ::= <import>* (<experiment> | <program>)
+
+<import>        ::= "import" <module_name> ("from" <string_literal>)?
+<module_name>   ::= [a-zA-Z_][a-zA-Z0-9_]*
 
 <program>       ::= <program_annotation>* <param_decl>* <binding>* <expr>
 <expr>          ::= <paradigm_specific_expr>        -- defined per-layer
@@ -45,6 +48,30 @@ The following BNF fragment is the portion that does **not** depend on whether th
 **Identifier naming constraint.** Identifiers must begin with a lowercase ASCII letter or underscore (`[a-z_]`), followed by any combination of ASCII letters, digits, or underscores. This ensures lexical disjointness from DSL keywords and schedule type prefixes, all of which begin with an uppercase letter. Each layer augments `<reserved>` with its own keyword set; the union across layers is disjoint from the `<ident>` regular set.
 
 **Reserved for future use.** `def` is reserved at the foundations level to prevent identifier collisions when parameterized templates are introduced. See `architecture.md §4.4`.
+
+**Imports.** A file may begin with imports, before everything else. An import says that the file uses names a module defines:
+
+```
+import Variability from "github.com/example/Variability@1.0"
+import Lab
+
+@Lab.housing("individual")
+Variability.Threshold(0.5, length=4)
+```
+
+- **The module name is always written.** A schedule is `Module.Name(...)` and an annotation is `@Module.name(...)`. Two modules can define the same name, and a name the standard language gains later does not change what an existing file means.
+- **The source is optional and kept as written.** It says where the module is and which version was used. Published procedures should give it, because the name alone does not identify the definition.
+- **Reading loads nothing.** A parser must not fetch or run the source. A file can be read without the module: a schedule becomes an `ExtensionCall` node that keeps the arguments as written. A tool that needs the meaning (an engine, a converter) must report that it does not support the module, not skip the node.
+- **Standard names need no import.** An annotation of the annotators in `annotations/` is written without a module name.
+
+`import` and `from` are not reserved. They are keywords only at the head of a file: `import` when a word follows it, `from` when a string follows it.
+
+| Error code | Category | When |
+|---|---|---|
+| `UNDECLARED_IMPORT` | SemanticError | `Module.` is used and the file does not import `Module` |
+| `DUPLICATE_IMPORT` | SemanticError | The same module name is imported twice |
+| `IMPORT_RESERVED_NAME` | SemanticError | The module name is a name of the standard language (`FR`, `Pair`, `let`, ...) |
+| `IMPORT_EMPTY_SOURCE` | SemanticError | The source is an empty string |
 
 ## 3. Token Types
 
@@ -135,7 +162,7 @@ Conforming parsers MUST follow this error recovery policy regardless of the para
 
 ## 8. LL(2) Property (Foundations Level)
 
-The grammar skeleton above is LL(1) at every decision point. The only LL(2) decision point in the entire DSL lives inside operant compound `arg_list` (`PosTail` disambiguation); it is local to the operant layer and does not pollute the foundations skeleton. See `ll2-proof.md` for the formal proof.
+Apart from `<import>`, which needs a second token to tell the word `import` from an identifier (LL(2); see §11.0 of `ll2-proof.md`), the grammar skeleton above is LL(1) at every decision point. The only LL(2) decision point in the core schedule expressions lives inside operant compound `arg_list` (`PosTail` disambiguation); it is local to the operant layer and does not pollute the foundations skeleton. See `ll2-proof.md` for the formal proof.
 
 ## References
 

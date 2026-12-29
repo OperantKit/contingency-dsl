@@ -1031,7 +1031,7 @@ The Operant.Stateful layer is a **conservative grammar extension**: it adds new 
 
 ### The LL(2) Decision Point
 
-The grammar has **exactly one decision point** requiring 2-token lookahead:
+The core schedule grammar has **exactly one decision point** requiring 2-token lookahead (imports and module members, outside it, add two more; see §11.0):
 
 > **`PosTail` in compound schedule argument lists** (§6): After a positional schedule argument, the token `COMMA` is shared between continuation of positional arguments and transition to keyword arguments. The second token (schedule-start vs keyword-name) resolves the ambiguity.
 
@@ -1062,6 +1062,12 @@ Any future extension to the grammar (e.g., `def` keyword, new combinators, new m
 ## §11 Experiment Layer Decision Points
 
 The Experiment Layer (grammar.ebnf, `file`, `experiment_body`, `phase_decl`, `progressive_decl`, `shaping_decl`) and Paper Layer (`paper`, `experiment_decl`) introduce the following decision points. All are LL(1) — no new LL(2) points arise.
+
+### §11.0 Imports
+
+`import_decl*` precedes the file-level choice. At the head of a file, `IDENT("import")` followed by a word is an import; any other second token leaves `import` an ordinary identifier (`Program → Schedule → IDENT`). No program of the core grammar has a word directly after an initial `IDENT`, except a postfix keyword (`LH`, `TO`, `ResponseCost`) after a reference to a binding named `import`; no binding can precede the first token of a file, so such a reference is always undefined. The choice is LL(2) and removes no valid file.
+
+`extension_call` starts with `IDENT DOT`. `DOT` follows an identifier nowhere else in the operant grammar, and `Pair` (`Pair.ForwardDelay`) cannot name a module, so this choice is LL(2) as well. Inside its parentheses, an argument is a plain value or a schedule by its first token, and a named argument is recognized by `EQUALS` as the second token, as in annotations.
 
 ### §11.1 File-Level Disambiguation
 

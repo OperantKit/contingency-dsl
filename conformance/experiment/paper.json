@@ -236,5 +236,90 @@
       "severity": "SemanticError",
       "label": "1"
     }
+  },
+  {
+    "id": "paper_consecutive_experiments_with_phases",
+    "description": "An experiment with phases may be followed by another experiment with phases",
+    "input": "experiment 1:\n  phase A:\n    sessions = 5\n    VI 30-s\n  phase B:\n    sessions = 6\n    EXT\n\nexperiment 2:\n  phase A:\n    sessions = 7\n    VI 60-s\n  phase B:\n    sessions = 8\n    EXT",
+    "expected": {
+      "type": "Paper",
+      "shared_annotations": [],
+      "experiments": [
+        {
+          "type": "Experiment",
+          "label": "1",
+          "body": {
+            "type": "PhaseSequence",
+            "shared_annotations": [],
+            "phases": [
+              {
+                "type": "Phase",
+                "label": "A",
+                "criterion": {
+                  "type": "FixedSessions",
+                  "count": 5
+                },
+                "schedule": {
+                  "type": "Atomic",
+                  "dist": "V",
+                  "domain": "I",
+                  "value": 30.0,
+                  "time_unit": "s"
+                }
+              },
+              {
+                "type": "Phase",
+                "label": "B",
+                "criterion": {
+                  "type": "FixedSessions",
+                  "count": 6
+                },
+                "schedule": {
+                  "type": "Special",
+                  "kind": "EXT"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "Experiment",
+          "label": "2",
+          "body": {
+            "type": "PhaseSequence",
+            "shared_annotations": [],
+            "phases": [
+              {
+                "type": "Phase",
+                "label": "A",
+                "criterion": {
+                  "type": "FixedSessions",
+                  "count": 7
+                },
+                "schedule": {
+                  "type": "Atomic",
+                  "dist": "V",
+                  "domain": "I",
+                  "value": 60.0,
+                  "time_unit": "s"
+                }
+              },
+              {
+                "type": "Phase",
+                "label": "B",
+                "criterion": {
+                  "type": "FixedSessions",
+                  "count": 8
+                },
+                "schedule": {
+                  "type": "Special",
+                  "kind": "EXT"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 ]

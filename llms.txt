@@ -2,7 +2,7 @@
 
 > Language specification for contingency-dsl, a text notation for reinforcement schedules and conditioning procedures (for example `Conc(VI30s, VI60s, COD=2s)`): EBNF grammar, JSON Schemas for the AST, and a language-independent conformance corpus. It contains no code; the Python reference parser is contingency-dsl-py.
 
-contingency-dsl is part of OperantKit, a set of Python/Rust packages for designing and running operant and respondent conditioning experiments (reinforcement schedules, session recording, analysis). Use it instead of inventing a schedule notation or a JSON format for schedules: the grammar covers compound, second-order, limited hold, changeover delay, aversive, stateful, trial-based, respondent, and multi-phase experiment constructs, and 1,065 conformance cases pin the expected AST or error for each input.
+contingency-dsl is part of OperantKit, a set of Python/Rust packages for designing and running operant and respondent conditioning experiments (reinforcement schedules, session recording, analysis). Use it instead of inventing a schedule notation or a JSON format for schedules: the grammar covers compound, second-order, limited hold, changeover delay, aversive, stateful, trial-based, respondent, and multi-phase experiment constructs, and 1,184 conformance cases pin the expected AST or error for each input.
 
 ## Install
 

@@ -9,6 +9,11 @@
       "type": "object",
       "properties": {
         "type": { "const": "Program" },
+        "imports": {
+          "type": "array",
+          "description": "Modules the file imports, in order. Optional field: absent = no imports.",
+          "items": { "$ref": "#/$defs/Import" }
+        },
         "program_annotations": {
           "type": "array",
           "description": "Session-wide annotation defaults. Optional field: absent = empty array.",
@@ -100,7 +105,8 @@
         { "$ref": "#/$defs/Modifier" },
 
         { "$ref": "#/$defs/SecondOrder" },
-        { "$ref": "#/$defs/AversiveSchedule" }
+        { "$ref": "#/$defs/AversiveSchedule" },
+        { "$ref": "#/$defs/ExtensionCall" }
       ]
     },
 
@@ -575,6 +581,119 @@
       "additionalProperties": false
     },
 
+    "Import": {
+      "type": "object",
+      "description": "`import name from \"source\"` at the head of a file. `source` says where the module is and is kept as written; reading the text loads nothing from it.",
+      "properties": {
+        "type": {
+          "const": "Import"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "type",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "ExtensionValue": {
+      "description": "Argument of an ExtensionCall: a plain value, or a schedule. An object with `type` is a schedule; an object with `value` and `time_unit` is a duration.",
+      "anyOf": [
+        {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnnotationValue"
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "time_unit": {
+              "$ref": "#/$defs/TimeUnit"
+            }
+          },
+          "required": [
+            "value",
+            "time_unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/ScheduleExpr"
+        }
+      ]
+    },
+    "ExtensionCall": {
+      "type": "object",
+      "description": "A schedule an imported module defines: `module.name(args, key=value)`. The arguments are kept as written, so the text can be read without the module. Its meaning is given by the module.",
+      "properties": {
+        "type": {
+          "const": "ExtensionCall"
+        },
+        "module": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ExtensionValue"
+          }
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ExtensionValue"
+          }
+        },
+        "limitedHold": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "limitedHoldUnit": {
+          "$ref": "#/$defs/TimeUnit"
+        },
+        "timeout": {
+          "$ref": "#/$defs/TimeoutParams"
+        },
+        "responseCost": {
+          "$ref": "#/$defs/ResponseCostParams"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Annotation"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "module",
+        "name",
+        "args",
+        "params"
+      ],
+      "additionalProperties": false
+    },
     "Distribution": {
       "type": "string",
       "enum": ["F", "V", "R"],
