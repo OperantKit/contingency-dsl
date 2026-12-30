@@ -2,142 +2,88 @@
 
 :jp: [日本語版 README](README.ja.md)
 
-contingency-dsl is a short text notation for schedules of reinforcement and Pavlovian conditioning procedures, such as `Conc(VI 30-s, VI 60-s, COD=2-s)` or `Pair.ForwardDelay(cs=Tone, us=Shock, isi=10s, cs_duration=12s)`. This repository is its specification: the grammar, the JSON format of a parsed expression, and a set of test cases. It is the common language of [OperantKit](https://github.com/OperantKit): the parser, the schedule engines, and the Method-section tools all read the same expressions.
+**A language for writing a schedule of reinforcement in one line.** The abbreviations you already write in a Method section become a program that runs.
 
-**In short**
+<p align="center"><img src="docs/assets/anatomy.en.svg" width="880" alt="How to read Conc(VI 30-s, VI 60-s, COD=2-s). Two levers at once. Food is set up after 30 s on average on lever 1 and 60 s on lever 2, and the next press delivers it. After a switch, there is no food for 2 s"></p>
 
-- A schedule fits in a sentence or a table cell and states its parameters, such as the changeover delay (COD) and the limited hold, instead of leaving them to the program.
-- The notation follows the abbreviations already used in Method sections (`FR 5`, `VI 60-s`, `Conc(...)`, `Mult(...)`).
-- Every parser, in any language, can be checked against the same test cases in `conformance/`.
+- **You can already read it.** `FR 5`, `VI 60-s`, `DRL 10-s`. If you read the papers, there is little new to learn.
+- **It builds like blocks.** Concurrent, chained, multiple: put one expression inside another.
+- **It notices what you left out.** A concurrent schedule with no changeover delay gets a warning before it runs.
+- **Operant and respondent, in the same words.** Pairing a tone with food is one line too.
+- **It connects to papers.** Write a Method section from an expression, or get an expression from a Method section.
 
-A Method section that says "concurrent VI 30 s VI 60 s" often leaves out how the changeover delay was handled or how the intervals were generated, and every lab's program fills the gap differently. Writing the procedure in a notation with a grammar makes those choices explicit and lets other people rerun the same procedure.
+[Learn the notation →](docs/en/syntax-guide.md)
 
-## Installation
+## An experiment that grows line by line
 
-This repository contains no code. To use the notation from Python, install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) (Python 3.11 or newer). It is on PyPI as `operantkit-contingency-dsl-py`:
-
-```bash
-git clone https://github.com/OperantKit/contingency-dsl
-cd contingency-dsl
-pip install operantkit-contingency-dsl-py jsonschema
+```haskell
+VI 60-s                                               -- food is set up after 60 s on average
+VI 60-s LH 5-s                                        -- and can be taken for only 5 s
+Conc(VI 60-s LH 5-s, VR 20, COD=2-s)                  -- one more lever
+Chain(FI 10-s, Conc(VI 60-s LH 5-s, VR 20, COD=2-s))  -- one more link in front
 ```
 
-`jsonschema` is only needed to check a parsed expression against the JSON Schema, as in the example below.
+Write that last line by hand, and you have four timers and a counter. You also have to decide which lever holds its food, and what starts over after a switch. In an expression, you add a piece where you want it.
 
-## Example
+## See the gap before you run it
 
-Parse a concurrent schedule, check the result against this repository's JSON Schema, and replay one of the test cases. Run it from the root of the clone:
+A Method section that says only "concurrent VI 30-s VI 60-s" leaves the changeover delay for the next lab to guess. Write it as an expression, and the parser points out what is missing.
 
 ```python
-import json
-from pathlib import Path
+from contingency_dsl import ParseError, analyze, parse
 
-from contingency_dsl import ParseError, parse, to_dict
-from jsonschema import Draft202012Validator
+for warning in analyze(parse("Conc(VI 30-s, VI 60-s)")).warnings:
+    print(warning)
+# MISSING_COD: Conc without COD specification — consider adding COD for procedural completeness (Herrnstein, 1961)
 
-schema = json.loads(Path("schema/operant/ast.schema.json").read_text(encoding="utf-8"))
-validator = Draft202012Validator(schema)
-
-ast = to_dict(parse("Conc(VI30s, VI60s, COD=2s)"))
-print(ast["schedule"]["params"])  # {'COD': {'value': 2.0, 'time_unit': 's'}}
-print(validator.is_valid(ast))  # True
-
-ast["schedule"]["components"][0]["dist"] = "X"  # not a schedule distribution
-print(validator.is_valid(ast))  # False
-
-cases = json.loads(Path("conformance/operant/errors.json").read_text(encoding="utf-8"))
-case = next(c for c in cases if c["id"] == "error_compound_one_component")
-print(case["input"], case["error"])  # Conc(FR5) {'type': 'ParseError', 'code': 'INSUFFICIENT_COMPONENTS'}
 try:
-    parse(case["input"])
+    parse("Conc(VI 30-s, VI 60-s")
 except ParseError as error:
-    print(error)  # line 1, col 1: Conc requires at least 2 components
+    print(error)
+# line 1, col 22: expected RPAREN (Conc closing paren), got EOF ''
 ```
 
-To run a parsed schedule against responses, use [contingency-py](https://github.com/OperantKit/contingency-py). To turn it into a Method-section paragraph, use [contingency-dsl2procedure](https://github.com/OperantKit/contingency-dsl2procedure); to extract it from published Method text, use [contingency-procedure2dsl](https://github.com/OperantKit/contingency-procedure2dsl).
+With Python 3.11 or newer, install the parser and try it.
 
-## What the notation covers
-
-A few expressions:
-
-```
-FR5                                     -- fixed ratio 5
-Conc(VI30s, VI60s, COD=2s)              -- concurrent VI VI with a 2-s changeover delay
-Chain(FR5, FI30s)                       -- chained FR 5 FI 30 s
-FI30 LH10                               -- FI 30 s with a 10-s limited hold
-Pair.ForwardDelay(cs=Tone, us=Shock, isi=10s, cs_duration=12s)
+```bash
+pip install operantkit-contingency-dsl-py
 ```
 
-More examples, grouped by layer, are in [Syntax examples](docs/en/syntax-examples.md). The specification is organized in layers:
+## Where one line can go
 
-| Layer | What it describes |
+| Take the expression and… | |
 |---|---|
-| **Foundations** | The meta-grammar and the types shared by every layer (contingency, time scales, stimuli, context) |
-| **Operant** | Three-term contingencies: ratio, interval, time, differential, compound, and progressive-ratio schedules; aversive control (Sidman avoidance, discriminated avoidance, escape, response cost); stateful schedules (percentile, adjusting, interlocking); trial-based procedures (matching-to-sample, go/no-go); limited hold, timeout, reinforcement delay |
-| **Respondent** | Two-term (CS-US) contingencies: `Pair.*`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential` |
-| **Composed** | Ways of writing a program that uses both vocabularies at once, such as conditioned suppression and Pavlovian-instrumental transfer, and interpretive tools that span both theories, such as two-process theory |
-| **Experiment** | Multi-phase designs, with phases and contexts as part of the program |
-| **Annotation** | Metadata in the Method-section categories (Subjects, Apparatus, Procedure, Measurement), such as `@reinforcer`, `@sd`, `@species`, `@apparatus` |
+| **Run it** | From the command line with [operantkit-cli →](https://github.com/OperantKit/operantkit-cli), or in your own program with [contingency-py →](https://github.com/OperantKit/contingency-py) or [contingency-rs →](https://github.com/OperantKit/contingency-rs) |
+| **Put it in a paper** | As a Method section in English or Japanese, with [contingency-dsl2procedure →](https://github.com/OperantKit/contingency-dsl2procedure) |
+| **Take it from a paper** | Out of a published Method section, with [contingency-procedure2dsl →](https://github.com/OperantKit/contingency-procedure2dsl) |
+| **See it** | The times when reinforcers are set up, on a time axis, with [schedule-visualizer →](https://github.com/OperantKit/schedule-visualizer) |
 
-Deeper Pavlovian procedures (blocking, overshadowing, latent inhibition, renewal, reinstatement, occasion setting, and others) are specified in the companion package [contingency-respondent-dsl](https://github.com/OperantKit/contingency-respondent-dsl).
+## Examples of procedures
 
-## What is in this repository
+| Procedure | Expression |
+|---|---|
+| 20 responses or 60 s, whichever comes first | `Alt(FR 20, FI 60-s)` |
+| Multiple | `Mult(FR 5, EXT)` |
+| Concurrent chains | `Conc(Chain(VI 60-s, FI 10-s), Chain(VI 60-s, FI 20-s), COD=2-s)` |
+| Sidman avoidance | `Sidman(SSI=20-s, RSI=5-s)` |
+| Matching-to-sample | `MTS(comparisons=3, consequence=CRF, ITI=5-s)` |
+| Delay conditioning | `Pair.ForwardDelay(tone, food, isi=10-s, cs_duration=10-s)` |
 
-- `spec/en/`, `spec/ja/`: the formal specification of each layer (theory, grammar, primitives, design rationale)
-- `schema/`: the EBNF grammar of each layer and the JSON Schemas for the parsed form
-- `conformance/`: the test cases (input text and the expected parsed form or error)
-- `docs/en/`, `docs/ja/`: user documentation
-- `scripts/`: converters from the EBNF grammar to Langium and Tree-sitter
+Subjects and apparatus go next to the expression as annotations. [Annotations →](docs/en/annotations.md) Procedures built from several stages, such as blocking and renewal, are added by [contingency-respondent-dsl →](https://github.com/OperantKit/contingency-respondent-dsl)
 
-Parsers live in separate packages:
+- [More expressions](docs/en/syntax-examples.md)
+- [What each construct is for](docs/en/use-cases.md)
+- [Published procedures as expressions](docs/en/paper-examples.md)
 
-- [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) — Python reference parser
-- [contingency-dsl-rs](https://github.com/OperantKit/contingency-dsl-rs) — Rust reference parser
+## The same meaning in every language
 
-Both read the cases in `conformance/`, and count as the same language by passing them. The Rust parser does not read the `equivalence/` cases and the `resolved` trees yet; its README says how it reads the rest.
+This repository is the specification of the language. It holds the grammar, the JSON Schema of a parsed expression, and test cases that pair an expression with its correct result. Write a parser in any language, and you can check that the same expression means the same thing.
 
-## Documentation
-
-- [Syntax guide](docs/en/syntax-guide.md): the notation step by step
-- [Syntax examples](docs/en/syntax-examples.md): examples for every layer
-- [Use cases](docs/en/use-cases.md): what each construct is for, with citations
-- [Annotations](docs/en/annotations.md): `@reinforcer`, `@punisher`, `@sd`, `@cs`, `@us`, `@species`, `@apparatus`, and the other metadata keywords
-- [Paper examples](docs/en/paper-examples.md): published studies written in the notation
-- [Tooling](docs/en/tooling.md): Tree-sitter and Langium grammars
+- Existing parsers: [Python](https://github.com/OperantKit/contingency-dsl-py), [Rust](https://github.com/OperantKit/contingency-dsl-rs)
 - Specification: [architecture](spec/en/architecture.md), [design philosophy](spec/en/design-philosophy.md), [operant grammar](spec/en/operant/grammar.md), [respondent grammar](spec/en/respondent/grammar.md), [foundations grammar](spec/en/foundations/grammar.md)
-
-## Conformance tests
-
-`conformance/` holds the test cases as JSON files; some of them expect an error. Each case pairs an input with the expected parsed form or the expected error, so a parser in any language can be checked against the same inputs. The format and the directory layout are described in [conformance/README.md](conformance/README.md).
-
-The Python parser's test suite reads the cases from a `contingency-dsl` clone next to it:
-
-```bash
-git clone https://github.com/OperantKit/contingency-dsl
-git clone https://github.com/OperantKit/contingency-dsl-py
-cd contingency-dsl-py
-pip install -e '.[test]'
-pytest tests/test_conformance.py
-```
-
-## Limitations
-
-- contingency-dsl-py does not accept every construct specified here. It ships six annotation extensions; the respondent annotations used in the composed examples (`@cs`, `@us`) are specified here but are not accepted by those extensions.
-- `conformance/foundations/` has no cases: existing lexical tests use operant schedule keywords and are filed under `conformance/operant/` instead ([why](conformance/foundations/README.md)).
-
-## For contributors
-
-`dist/` (the generated Langium and Tree-sitter grammars) is not tracked. Regenerate it from `schema/**/grammar.ebnf`:
-
-```bash
-./scripts/gen-langium.sh      # dist/langium/contingency-dsl.langium
-./scripts/gen-treesitter.sh   # dist/tree-sitter/grammar.js
-```
-
-`scripts/grammar_diff.py` builds a second parser from the EBNF (Lark, Earley) and lists the inputs on which it and the reference parser disagree. It needs `lark` and `contingency-dsl-py`: `python -m venv .venv && .venv/bin/python -m pip install lark operantkit-contingency-dsl-py`, then `.venv/bin/python scripts/grammar_diff.py`.
-
-Every `python` block in this README and in `README.ja.md` is run by `scripts/check_readme_examples.py`. Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
+- [Format of the test cases](conformance/README.md), [checking and developing](docs/en/development.md), [Tree-sitter and Langium grammars](docs/en/tooling.md)
+- [Notes for AI coding agents](AGENTS.md)
 
 ## Citation and license
 
-Cite this repository with [CITATION.cff](CITATION.cff). MIT License; see [LICENSE](LICENSE).
+To cite this repository, use [CITATION.cff](CITATION.cff). MIT License. See [LICENSE](LICENSE).

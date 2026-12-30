@@ -2,142 +2,88 @@
 
 :gb: [English README](README.md)
 
-contingency-dsl は、強化スケジュールと Pavlov 型条件づけの手続きを `Conc(VI 30-s, VI 60-s, COD=2-s)` や `Pair.ForwardDelay(cs=Tone, us=Shock, isi=10s, cs_duration=12s)` のような短いテキストで書くための記法です。このリポジトリはその仕様で、文法、式を構文解析した結果の JSON 形式、テストケースの集まりを収めています。[OperantKit](https://github.com/OperantKit) の共通言語で、パーサ・スケジュールエンジン・方法セクション (Method 節) の道具はどれも同じ式を読みます。
+**強化スケジュールを 1 行で書く言語です。** 論文の Method 節に書いてきた略記が、そのまま動くプログラムになります。
 
-**要点**
+<p align="center"><img src="docs/assets/anatomy.ja.svg" width="880" alt="Conc(VI 30-s, VI 60-s, COD=2-s) の読み方。2 本のレバーを同時に使う。レバー 1 は平均 30 秒、レバー 2 は平均 60 秒で餌が用意され、次の 1 押しで出る。切り替えて 2 秒は餌が出ない"></p>
 
-- スケジュールが 1 文や表の 1 マスに収まり、切り替え遅延 (changeover delay, COD) や制限時間 (limited hold) のようなパラメータをプログラム任せにせず式の中に書けます。
-- 記法は Method 節ですでに使われている略記 (`FR 5`、`VI 60-s`、`Conc(...)`、`Mult(...)`) に沿っています。
-- どの言語のパーサも、`conformance/` にある同じテストケースで確かめられます。
+- **もう読めます。** `FR 5`、`VI 60-s`、`DRL 10-s`。論文を読む人なら、新しく覚えることはほとんどありません。
+- **部品のように組めます。** 並立も連鎖も多元も、式の中に式を入れるだけです。
+- **書き忘れに気づけます。** 切替遅延のない並立スケジュールには、走らせる前に警告が出ます。
+- **オペラントもレスポンデントも、同じ言葉で。** 音と餌の対提示も 1 行です。
+- **論文とつながります。** 式から Method 節を書き、Method 節から式を取り出せます。
 
-「並立 VI 30 秒 VI 60 秒」と書かれた Method 節では、切り替え遅延をどう扱ったか、間隔をどう生成したかが省かれることが多く、その空白を研究室ごとのプログラムがそれぞれ違うやり方で埋めています。文法のある記法で手続きを書けば、そうした選択がはっきり書かれ、他の人が同じ手続きを再実行できます。
+[書き方を学ぶ →](docs/ja/syntax-guide.md)
 
-## インストール
+## 1 行ずつ、実験が育つ
 
-このリポジトリにはコードがありません。Python からこの記法を使うには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) を入れます (Python 3.11 以上)。PyPI での名前は `operantkit-contingency-dsl-py` です。
-
-```bash
-git clone https://github.com/OperantKit/contingency-dsl
-cd contingency-dsl
-pip install operantkit-contingency-dsl-py jsonschema
+```haskell
+VI 60-s                                               -- 平均 60 秒で餌が用意される
+VI 60-s LH 5-s                                        -- 取れるのは 5 秒以内だけ
+Conc(VI 60-s LH 5-s, VR 20, COD=2-s)                  -- レバーをもう 1 本
+Chain(FI 10-s, Conc(VI 60-s LH 5-s, VR 20, COD=2-s))  -- その前に 1 段
 ```
 
-`jsonschema` は、下の例のように構文解析の結果を JSON Schema で検査するときだけ必要です。
+最後の 1 行を手で書けば、タイマーが 4 つにカウンタが 1 つ。どのレバーの餌を取り置くか、切り替えたら何を数え直すかも決めなければなりません。式なら、足したい所に足すだけです。
 
-## 例
+## 走らせる前に、抜けが見える
 
-並立スケジュールを構文解析し、結果をこのリポジトリの JSON Schema で検査し、テストケースを 1 件再生します。clone したリポジトリの最上位で実行してください。
+「並立 VI 30 秒 VI 60 秒」とだけ書いた Method 節では、追試する人が切替遅延を決められません。式なら、書いていないことをパーサが指摘します。
 
 ```python
-import json
-from pathlib import Path
+from contingency_dsl import ParseError, analyze, parse
 
-from contingency_dsl import ParseError, parse, to_dict
-from jsonschema import Draft202012Validator
+for warning in analyze(parse("Conc(VI 30-s, VI 60-s)")).warnings:
+    print(warning)
+# MISSING_COD: Conc without COD specification — consider adding COD for procedural completeness (Herrnstein, 1961)
 
-schema = json.loads(Path("schema/operant/ast.schema.json").read_text(encoding="utf-8"))
-validator = Draft202012Validator(schema)
-
-ast = to_dict(parse("Conc(VI30s, VI60s, COD=2s)"))
-print(ast["schedule"]["params"])  # {'COD': {'value': 2.0, 'time_unit': 's'}}
-print(validator.is_valid(ast))  # True
-
-ast["schedule"]["components"][0]["dist"] = "X"  # スケジュールの分布として不正な値
-print(validator.is_valid(ast))  # False
-
-cases = json.loads(Path("conformance/operant/errors.json").read_text(encoding="utf-8"))
-case = next(c for c in cases if c["id"] == "error_compound_one_component")
-print(case["input"], case["error"])  # Conc(FR5) {'type': 'ParseError', 'code': 'INSUFFICIENT_COMPONENTS'}
 try:
-    parse(case["input"])
+    parse("Conc(VI 30-s, VI 60-s")
 except ParseError as error:
-    print(error)  # line 1, col 1: Conc requires at least 2 components
+    print(error)
+# line 1, col 22: expected RPAREN (Conc closing paren), got EOF ''
 ```
 
-構文解析したスケジュールを反応に対して実行するには [contingency-py](https://github.com/OperantKit/contingency-py) を使います。Method 節の段落にするには [contingency-dsl2procedure](https://github.com/OperantKit/contingency-dsl2procedure) を、公刊された Method 節の文章から取り出すには [contingency-procedure2dsl](https://github.com/OperantKit/contingency-procedure2dsl) を使います。
+Python 3.11 以上なら、パーサを入れてすぐ試せます。
 
-## 記法で書けるもの
-
-式の例をいくつか示します。
-
-```
-FR5                                     -- 固定比率 5
-Conc(VI30s, VI60s, COD=2s)              -- 切替遅延 2 秒の並立 VI VI
-Chain(FR5, FI30s)                       -- 連鎖 FR 5 FI 30 秒
-FI30 LH10                               -- 制限時間 10 秒の FI 30 秒
-Pair.ForwardDelay(cs=Tone, us=Shock, isi=10s, cs_duration=12s)
+```bash
+pip install operantkit-contingency-dsl-py
 ```
 
-レイヤごとの例は [構文例](docs/ja/syntax-examples.md) にあります。仕様は次のレイヤに分かれています。
+## 書いた 1 行の行き先
 
-| レイヤ | 記述する内容 |
+| 式を… | |
 |---|---|
-| **Foundations** | すべてのレイヤに共通するメタ文法と型 (随伴性、時間尺度、刺激、文脈) |
-| **Operant** | 三項随伴性: 比率・時隔・時間・分化強化・複合・累進比率の各スケジュール、嫌悪性制御 (Sidman 型回避、弁別回避、逃避、反応コスト)、状態を持つスケジュール (パーセンタイル、調整、連動)、試行型の手続き (見本合わせ、go/no-go)、制限時間・タイムアウト・強化遅延 |
-| **Respondent** | 二項 (CS-US) 随伴性: `Pair.*`、`Extinction`、`CSOnly`、`USOnly`、`Contingency`、`TrulyRandom`、`ExplicitlyUnpaired`、`Compound`、`Serial`、`ITI`、`Differential` |
-| **Composed** | 両方の語彙を同時に使うプログラムの書き方 (条件性抑制、Pavlov 型–道具的転移など) と、両方の理論にまたがる解釈の道具 (2 過程理論など) |
-| **Experiment** | 複数フェーズのデザイン。フェーズと文脈をプログラムの一部として書けます |
-| **Annotation** | Method 節の区分 (Subjects、Apparatus、Procedure、Measurement) に沿ったメタデータ (`@reinforcer`、`@sd`、`@species`、`@apparatus` など) |
+| **走らせる** | コマンドで [operantkit-cli →](https://github.com/OperantKit/operantkit-cli)、自分のプログラムで [contingency-py →](https://github.com/OperantKit/contingency-py)・[contingency-rs →](https://github.com/OperantKit/contingency-rs) |
+| **論文にする** | 英語か日本語の Method 節へ [contingency-dsl2procedure →](https://github.com/OperantKit/contingency-dsl2procedure) |
+| **論文から取り出す** | 公刊された Method 節から [contingency-procedure2dsl →](https://github.com/OperantKit/contingency-procedure2dsl) |
+| **図で見る** | 強化子が用意される時刻を時間軸に [schedule-visualizer →](https://github.com/OperantKit/schedule-visualizer) |
 
-より複雑な Pavlov 型の手続き (阻止、隠蔽、潜在制止、リニューアル、復位、機会設定など) は、姉妹パッケージ [contingency-respondent-dsl](https://github.com/OperantKit/contingency-respondent-dsl) で定義されています。
+## 書ける手続きの例
 
-## このリポジトリの中身
+| 手続き | 式 |
+|---|---|
+| 20 反応か 60 秒、早い方 | `Alt(FR 20, FI 60-s)` |
+| 多元 | `Mult(FR 5, EXT)` |
+| 並立連鎖 | `Conc(Chain(VI 60-s, FI 10-s), Chain(VI 60-s, FI 20-s), COD=2-s)` |
+| シドマン型回避 | `Sidman(SSI=20-s, RSI=5-s)` |
+| 見本合わせ | `MTS(comparisons=3, consequence=CRF, ITI=5-s)` |
+| 延滞条件づけ | `Pair.ForwardDelay(tone, food, isi=10-s, cs_duration=10-s)` |
 
-- `spec/en/`、`spec/ja/`: 各レイヤの形式仕様 (理論、文法、プリミティブ、設計の根拠)
-- `schema/`: 各レイヤの EBNF 文法と、構文解析の結果を表す JSON Schema
-- `conformance/`: テストケース (入力テキストと、期待される構文解析の結果またはエラー)
-- `docs/en/`、`docs/ja/`: 利用者向けの文書
-- `scripts/`: EBNF 文法から Langium と Tree-sitter の文法を作る変換スクリプト
+被験体や装置も、注釈として式に添えられます。[注釈 →](docs/ja/annotations.md) 阻止や復元のような、複数の段階からなる手続きは [contingency-respondent-dsl →](https://github.com/OperantKit/contingency-respondent-dsl) が広げます。
 
-パーサは別のパッケージにあります。
+- [ほかの式](docs/ja/syntax-examples.md)
+- [それぞれの書き方が何のためにあるか](docs/ja/use-cases.md)
+- [公刊された手続きを式で書いたもの](docs/ja/paper-examples.md)
 
-- [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) — Python のリファレンスパーサ
-- [contingency-dsl-rs](https://github.com/OperantKit/contingency-dsl-rs) — Rust のリファレンスパーサ
+## どの言語でも、同じ意味に
 
-どちらも `conformance/` のケースを読み、それに合格することで同じ言語とみなします。Rust のパーサは、`equivalence/` のケースと `resolved` の木をまだ読んでいません。ほかのケースの読み方はその README に書かれています。
+このリポジトリは言語の仕様書です。文法、構文解析の結果の JSON Schema、そして式と正解を組にしたテストケースが入っています。どの言語でパーサを書いても、同じ式が同じ意味になることを確かめられます。
 
-## 文書
-
-- [構文ガイド](docs/ja/syntax-guide.md): 記法を順を追って説明します
-- [構文例](docs/ja/syntax-examples.md): すべてのレイヤの例
-- [ユースケース](docs/ja/use-cases.md): 各構文が何のためにあるか (文献つき)
-- [アノテーション](docs/ja/annotations.md): `@reinforcer`、`@punisher`、`@sd`、`@cs`、`@us`、`@species`、`@apparatus` などのメタデータのキーワード
-- [論文例](docs/ja/paper-examples.md): 公刊された研究をこの記法で書いたもの
-- [ツーリング](docs/ja/tooling.md): Tree-sitter と Langium の文法
+- 今あるパーサ: [Python](https://github.com/OperantKit/contingency-dsl-py)、[Rust](https://github.com/OperantKit/contingency-dsl-rs)
 - 仕様: [アーキテクチャ](spec/ja/architecture.md)、[設計思想](spec/ja/design-philosophy.md)、[オペラント文法](spec/ja/operant/grammar.md)、[レスポンデント文法](spec/ja/respondent/grammar.md)、[基盤文法](spec/ja/foundations/grammar.md)
-
-## 適合テスト
-
-`conformance/` には JSON ファイルにテストケースがあり、その一部はエラーを期待するケースです。各ケースは入力と、期待される構文解析の結果またはエラーの組なので、どの言語のパーサも同じ入力で確かめられます。形式とディレクトリ構成は [conformance/README.md](conformance/README.md) に書かれています。
-
-Python パーサのテストは、隣に置いた `contingency-dsl` の clone からケースを読みます。
-
-```bash
-git clone https://github.com/OperantKit/contingency-dsl
-git clone https://github.com/OperantKit/contingency-dsl-py
-cd contingency-dsl-py
-pip install -e '.[test]'
-pytest tests/test_conformance.py
-```
-
-## 制限
-
-- contingency-dsl-py は、ここで定義されたすべての構文を受け付けるわけではありません。同梱されているアノテーション拡張は 6 つで、Composed の例で使うレスポンデント用のアノテーション (`@cs`、`@us`) はここで定義されていますが、それらの拡張では受け付けられません。
-- `conformance/foundations/` にはケースがありません。既存の字句のテストはオペラントのスケジュールのキーワードを含むため、`conformance/operant/` に置かれています ([理由](conformance/foundations/README.md))。
-
-## 開発に参加する人へ
-
-`dist/` (生成した Langium と Tree-sitter の文法) は git で管理していません。`schema/**/grammar.ebnf` から作り直します。
-
-```bash
-./scripts/gen-langium.sh      # dist/langium/contingency-dsl.langium
-./scripts/gen-treesitter.sh   # dist/tree-sitter/grammar.js
-```
-
-`scripts/grammar_diff.py` は EBNF から 2 つ目のパーサ (Lark、Earley) を作り、参照パーサと受理が食い違う入力を並べます。`lark` と `contingency-dsl-py` が要ります: `python -m venv .venv && .venv/bin/python -m pip install lark operantkit-contingency-dsl-py` のあと `.venv/bin/python scripts/grammar_diff.py`。
-
-この README と `README.md` の `python` ブロックは、すべて `scripts/check_readme_examples.py` で実行されます。AI のコーディングエージェント向けの説明は [AGENTS.md](AGENTS.md) にあります。
+- [テストケースの形式](conformance/README.md)、[検査と開発](docs/ja/development.md)、[Tree-sitter と Langium の文法](docs/ja/tooling.md)
+- [AI のコーディングエージェント向けの案内](AGENTS.md)
 
 ## 引用とライセンス
 
-このリポジトリを引用するときは [CITATION.cff](CITATION.cff) を使ってください。MIT License です。[LICENSE](LICENSE) を参照してください。
+引用には [CITATION.cff](CITATION.cff) を使ってください。MIT ライセンスです。[LICENSE](LICENSE) を参照してください。

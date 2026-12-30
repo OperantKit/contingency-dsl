@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" role="img" aria-label="Conc(VI 30-s, VI 60-s, COD=2-s): two levers at once, a VI 30-s on one and a VI 60-s on the other, and no food for 2 s after a switch"><rect width="880" height="230" rx="12" fill="#f6f8fa"/>
+<text x="123.8" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#cf222e" textLength="81.6" xml:space="preserve">Conc</text>
+<text x="205.4" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="400" fill="#57606a" textLength="20.4" xml:space="preserve">(</text>
+<text x="735.8" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="400" fill="#57606a" textLength="20.4" xml:space="preserve">)</text>
+<text x="225.8" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#0969da" textLength="142.8" xml:space="preserve">VI 30-s</text>
+<text x="368.6" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="400" fill="#57606a" textLength="20.4" xml:space="preserve">,</text>
+<text x="409.4" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#1a7f37" textLength="142.8" xml:space="preserve">VI 60-s</text>
+<text x="552.2" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="400" fill="#57606a" textLength="20.4" xml:space="preserve">,</text>
+<text x="593.0" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="34" font-weight="700" fill="#8250df" textLength="142.8" xml:space="preserve">COD=2-s</text>
+<path d="M123.8 88H205.4" stroke="#cf222e" stroke-width="3"/><path d="M164.6 88C164.6 116 105 104 105 130" stroke="#cf222e" stroke-width="1.5" fill="none"/>
+<text x="105" y="154" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">Two levers</text>
+<text x="105" y="178" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">at once</text>
+<path d="M225.8 88H368.6" stroke="#0969da" stroke-width="3"/><path d="M297.2 88C297.2 116 320 104 320 130" stroke="#0969da" stroke-width="1.5" fill="none"/>
+<text x="320" y="154" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#0969da" font-weight="700">Lever 1</text>
+<text x="320" y="178" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">food set up</text>
+<text x="320" y="202" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">after 30 s on average</text>
+<path d="M409.4 88H552.2" stroke="#1a7f37" stroke-width="3"/><path d="M480.8 88C480.8 116 535 104 535 130" stroke="#1a7f37" stroke-width="1.5" fill="none"/>
+<text x="535" y="154" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1a7f37" font-weight="700">Lever 2</text>
+<text x="535" y="178" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">food set up</text>
+<text x="535" y="202" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">after 60 s on average</text>
+<path d="M593.0 88H735.8" stroke="#8250df" stroke-width="3"/><path d="M674.6 88C674.6 116 755 104 755 130" stroke="#8250df" stroke-width="1.5" fill="none"/>
+<text x="755" y="154" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">After a switch,</text>
+<text x="755" y="178" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', 'Noto Sans JP', sans-serif" font-size="17" fill="#1f2328" font-weight="400">no food for 2 s</text>
+</svg>
