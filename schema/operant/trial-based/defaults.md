@@ -46,7 +46,7 @@ When a parameter is omitted, the following values apply.
 
 | Written | Default | Rationale |
 |---------|---------|-----------|
-| `GoNoGo(responseWindow=5s, consequence=CRF, ITI=10s)` | `falseAlarm=EXT` (= incorrect) | By default, false alarms receive the same consequence as misses. Nevin (1969) demonstrated SDT-style arrangements where false alarms produce timeout while misses produce extinction — the `falseAlarm` parameter enables this asymmetric arrangement without changing `incorrect`. |
+| `GoNoGo(responseWindow=5s, consequence=CRF, ITI=10s)` | `falseAlarm=EXT` (= incorrect) | By default, false alarms receive the same consequence as misses. Terman and Terman (1973) arranged a timeout after a false alarm and no consequence of a miss — the `falseAlarm` parameter enables this asymmetric arrangement without changing `incorrect`. |
 
 ### Correct rejection (implicit, not a parameter)
 
@@ -80,6 +80,9 @@ When a parameter is omitted, the following values apply.
 - Nevin, J. A. (1969). Signal detection theory and operant behavior.
   *Journal of the Experimental Analysis of Behavior*, *12*(3), 475-480.
   https://doi.org/10.1901/jeab.1969.12-475
+- Terman, M., & Terman, J. S. (1973). Latency differentiation of hits and
+  false alarms in an operant-psychophysical test. *JEAB*, 20(3), 439-445.
+  https://doi.org/10.1901/jeab.1973.20-439
 - Sidman, M., & Tailby, W. (1982). Conditional discrimination vs.
   matching to sample: An expansion of the testing paradigm. *JEAB*,
   37(1), 5-22. https://doi.org/10.1901/jeab.1982.37-5

@@ -55,7 +55,19 @@ For `type=arbitrary`, class membership is defined by the `@stimulus_classes` ann
 | `CRF` / `FR 1` | Every correct response reinforced (most common) |
 | `EXT` | No feedback (probe trials) |
 | `VR 3` | Intermittent reinforcement (partial reinforcement) |
-| `FT 5-s` | Timeout (typically for `incorrect`) |
+| `FT 5-s` | Timeout (for `incorrect` only; §5.1) |
+
+### 5.1 Timeout after an incorrect response
+
+`FT t` as `incorrect` is a **timeout** of duration `t`. It is not a schedule of reinforcement: no reinforcer follows an incorrect response.
+
+- The timeout starts at the incorrect response, or at the end of the response window when a limited hold ends the trial (§12).
+- Responses during the timeout have no effect, and they do not lengthen it.
+- The ITI starts when the timeout ends (Cumming & Berryman, 1961, p. 282).
+- The clock of the `consequence` schedule stands still during the timeout (Ferster & Appel, 1961, p. 46).
+- What the subject sees during it, such as a darkened chamber, belongs to the apparatus and is not part of the expression.
+
+`VT` and `RT` as `incorrect`, and a second-order schedule with a time schedule in it such as `FR2(FT10s)`, are not defined, and a runtime must reject them: they would reinforce errors by the clock. `FT` as `consequence` keeps its usual meaning. To reinforce incorrect responses, use a ratio or interval schedule, as in `incorrect=RR 5`.
 
 ## 6. Trial State Machine
 
@@ -93,7 +105,7 @@ Trial structure:
 4. Response                 (subject selects one comparison)
 5. Consequence
    ├─ correct match  → execute consequence schedule
-   └─ incorrect      → execute incorrect schedule
+   └─ incorrect      → execute incorrect schedule, or time out (FT; §5.1)
 6. [if correction active: repeat trial per correction_spec]
 7. Inter-Trial Interval     (ITI duration, all stimuli off)
 8. → next trial
@@ -256,7 +268,9 @@ These are intentional omissions following the procedure-effect boundary establis
 See inline references. Additional background:
 
 - Carrigan, P. F., & Sidman, M. (1992). Conditional discrimination and equivalence relations: A theoretical analysis of control by negative stimuli. *Journal of the Experimental Analysis of Behavior*, 58(1), 183–204. https://doi.org/10.1901/jeab.1992.58-183
+- Cumming, W. W., & Berryman, R. (1961). Some data on matching behavior in the pigeon. *Journal of the Experimental Analysis of Behavior*, 4(3), 281–284. https://doi.org/10.1901/jeab.1961.4-281
 - Dube, W. V., & McIlvane, W. J. (1996). Implications of stimulus control topography analysis for emergent stimulus classes. In T. R. Zentall & P. M. Smeets (Eds.), *Stimulus class formation in humans and animals* (pp. 197–218). Elsevier.
+- Ferster, C. B., & Appel, J. B. (1961). Punishment of S-delta responding in matching to sample by time out from positive reinforcement. *Journal of the Experimental Analysis of Behavior*, 4(1), 45–56. https://doi.org/10.1901/jeab.1961.4-45
 - Fields, L., Adams, B. J., Buffington, D. M., Yang, W., & Verhave, T. (1997). Response transitions across and within testing trials: An ignored simultaneous discrimination. *Journal of the Experimental Analysis of Behavior*, 66(2), 323–339.
 - Harrison, J. M. (1970). Effects of stimulus control procedures on discrimination learning. *Journal of the Experimental Analysis of Behavior*, 14(3), 345–351.
 - Hayes, S. C., Barnes-Holmes, D., & Roche, B. (Eds.). (2001). *Relational frame theory: A post-Skinnerian account of human language and cognition*. Kluwer Academic/Plenum.

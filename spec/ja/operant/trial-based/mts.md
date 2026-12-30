@@ -55,7 +55,19 @@ MTS(comparisons=3, consequence=CRF, ITI=5s, delay=2s, correction=3) -- DMTS + �
 | `CRF` / `FR 1` | すべての正反応を強化 (最も一般的) |
 | `EXT` | フィードバックなし (プローブ試行) |
 | `VR 3` | 間欠強化 (部分強化) |
-| `FT 5-s` | タイムアウト (通常は `incorrect` 用) |
+| `FT 5-s` | タイムアウト (`incorrect` のときだけ。§5.1) |
+
+### 5.1 誤答の後のタイムアウト
+
+`incorrect` に書いた `FT t` は、長さ `t` の **タイムアウト** である。強化スケジュールではなく、誤答の後に強化子は出ない。
+
+- タイムアウトは誤答の時点で始まる。リミテッドホールドで試行が終わったとき (§12) は、反応できる時間の終わりに始まる。
+- タイムアウト中の反応は効果を持たず、タイムアウトを延ばさない。
+- ITI はタイムアウトが終わってから始まる (Cumming & Berryman, 1961, p. 282)。
+- タイムアウトの間、`consequence` のスケジュールの時計は止まる (Ferster & Appel, 1961, p. 46)。
+- 実験箱を暗くするなど、その間に被験体に見える物は装置の側で決め、式には含めない。
+
+`incorrect` に書いた `VT` と `RT`、および `FR2(FT10s)` のように時間スケジュールを含む二次スケジュールは定義しない。誤答を時計で強化することになるためで、実行系はこれらを拒否しなければならない。`consequence` に書いた `FT` は通常の意味のままである。誤答を強化するには、`incorrect=RR 5` のように比率か間隔のスケジュールを使う。
 
 ## 6. 試行状態機械
 
@@ -93,7 +105,7 @@ MTS 試行は 5 状態の有限状態機械である。
 4. 反応                 （被験体が 1 つの比較を選択）
 5. 結果
    ├─ 正答   → consequence スケジュールを実行
-   └─ 誤答   → incorrect スケジュールを実行
+   └─ 誤答   → incorrect スケジュールを実行、またはタイムアウト（FT。§5.1）
 6. [訂正が有効な場合: correction_spec に従って試行を繰り返す]
 7. 試行間隔             （ITI 持続、すべての刺激オフ）
 8. → 次試行
@@ -256,7 +268,9 @@ DSL は以下を表現しない。
 インライン参照を参照。追加の背景:
 
 - Carrigan, P. F., & Sidman, M. (1992). Conditional discrimination and equivalence relations: A theoretical analysis of control by negative stimuli. *Journal of the Experimental Analysis of Behavior*, 58(1), 183–204. https://doi.org/10.1901/jeab.1992.58-183
+- Cumming, W. W., & Berryman, R. (1961). Some data on matching behavior in the pigeon. *Journal of the Experimental Analysis of Behavior*, 4(3), 281–284. https://doi.org/10.1901/jeab.1961.4-281
 - Dube, W. V., & McIlvane, W. J. (1996). Implications of stimulus control topography analysis for emergent stimulus classes. In T. R. Zentall & P. M. Smeets (Eds.), *Stimulus class formation in humans and animals* (pp. 197–218). Elsevier.
+- Ferster, C. B., & Appel, J. B. (1961). Punishment of S-delta responding in matching to sample by time out from positive reinforcement. *Journal of the Experimental Analysis of Behavior*, 4(1), 45–56. https://doi.org/10.1901/jeab.1961.4-45
 - Fields, L., Adams, B. J., Buffington, D. M., Yang, W., & Verhave, T. (1997). Response transitions across and within testing trials: An ignored simultaneous discrimination. *Journal of the Experimental Analysis of Behavior*, 66(2), 323–339.
 - Harrison, J. M. (1970). Effects of stimulus control procedures on discrimination learning. *Journal of the Experimental Analysis of Behavior*, 14(3), 345–351.
 - Hayes, S. C., Barnes-Holmes, D., & Roche, B. (Eds.). (2001). *Relational frame theory: A post-Skinnerian account of human language and cognition*. Kluwer Academic/Plenum.

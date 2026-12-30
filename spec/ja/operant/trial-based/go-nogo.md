@@ -78,8 +78,8 @@ GoNoGo 試行は 4 状態の有限状態機械である。
    └─ 窓満了             → response=false で EVALUATE
 3. 評価（2×2 結果行列）
    ├─ Go + 反応          → HIT               → consequence を実行
-   ├─ Go + 反応なし      → MISS              → incorrect を実行
-   ├─ NoGo + 反応        → FALSE ALARM       → falseAlarm を実行
+   ├─ Go + 反応なし      → MISS              → incorrect を実行、またはタイムアウト（FT。§7.1）
+   ├─ NoGo + 反応        → FALSE ALARM       → falseAlarm を実行、またはタイムアウト（FT。§7.1）
    └─ NoGo + 反応なし    → CORRECT REJECTION → EXT（暗黙）
 4. 試行間隔               （ITI 持続、すべての刺激オフ）
 5. → 次試行
@@ -100,7 +100,7 @@ GoNoGo 試行は 4 状態の有限状態機械である。
 
 この非対称性は **手続き的なものであり、設計上の制限ではない**。正しい拒否は SΔ 中の反応の *不在* によって定義される — 強化すべき反応が存在しない。正しい拒否を強化するには異なる随伴性 (例: 試行内 DRO) が必要となる。これは別個の手続きであり将来の拡張として予約される。
 
-`falseAlarm` パラメータは、false alarm が miss と異なる結果を受ける一般的な変種 (通常はタイムアウト; Nevin, 1969) を許容する。これは、2 種類の誤答に差異的結果を与えることで反応バイアスを操作する signal-detection-theory 配置をモデル化する。
+`falseAlarm` パラメータは、false alarm が miss と異なる結果を受ける一般的な変種 (通常は false alarm にタイムアウト、miss には結果なし; Terman & Terman, 1973) を許容する。信号検出の実験では 4 つの結果の帰結を独立に決めることができ (Nevin, 1969)、それによって反応バイアスを操作する。
 
 ## 7. 結果パラメータ
 
@@ -110,15 +110,25 @@ GoNoGo 試行は 4 状態の有限状態機械である。
 |---|---|
 | `CRF` / `FR 1` | すべてのヒットを強化 (最も一般的) |
 | `EXT` | フィードバックなし (プローブ試行、正しい拒否のデフォルト) |
-| `FT 10-s` | タイムアウト (通常は `falseAlarm` または `incorrect` 用) |
+| `FT 10-s` | タイムアウト (`falseAlarm` と `incorrect` のときだけ。§7.1) |
 | `VR 3` | 間欠強化 (維持相) |
+
+### 7.1 誤りの後のタイムアウト
+
+`falseAlarm` か `incorrect` に書いた `FT t` は、MTS (`mts.md` §5.1) と同じく、長さ `t` の **タイムアウト** である。誤りの後に強化子は出ない。タイムアウト中の反応は効果を持たず、タイムアウトを延ばさない。ITI はタイムアウトが終わってから始まる。その間、`consequence` のスケジュールの時計は止まる。
+
+- false alarm のタイムアウトは、反応の時点で始まる。
+- miss のタイムアウトは、反応ウィンドウの終わりに始まる。
+- `falseAlarm` を省くと、`incorrect=FT10s` は両方の誤りの後のタイムアウトになる。
+
+`mts.md` §5.1 が `incorrect` について定義しない書き方は、ここでも `falseAlarm` と `incorrect` の両方で定義しない。実行系はこれらを拒否しなければならない。
 
 ## 8. Signal Detection Theory 配置
 
 `falseAlarm` パラメータは、SDT スタイルの非対称結果配置を可能にする (Nevin, 1969; Davison & Tustin, 1978)。
 
 ```
--- Nevin (1969) スタイル: false alarm → タイムアウト、miss → 消去
+-- false alarm → タイムアウト、miss → 結果なし (Terman & Terman, 1973)
 GoNoGo(responseWindow=5s, consequence=CRF, incorrect=EXT,
        falseAlarm=FT10s, ITI=15s)
 ```
@@ -250,3 +260,4 @@ TRIAL_BASED_MODIFIER_INCOMPATIBLE:
 
 - Davison, M. C., & Tustin, R. D. (1978). The relation between the generalized matching law and signal-detection theory. *Journal of the Experimental Analysis of Behavior*, 29(2), 331–336. https://doi.org/10.1901/jeab.1978.29-331
 - Reynolds, G. S. (1961). Behavioral contrast. *Journal of the Experimental Analysis of Behavior*, 4(1), 57–71. https://doi.org/10.1901/jeab.1961.4-57
+- Terman, M., & Terman, J. S. (1973). Latency differentiation of hits and false alarms in an operant-psychophysical test. *Journal of the Experimental Analysis of Behavior*, 20(3), 439–445. https://doi.org/10.1901/jeab.1973.20-439

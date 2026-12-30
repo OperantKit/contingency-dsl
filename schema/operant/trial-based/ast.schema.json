@@ -31,7 +31,7 @@
         },
         "incorrect": {
           "$ref": "../ast.schema.json#/$defs/ScheduleExpr",
-          "description": "Operant schedule executed on incorrect response. Default: EXT."
+          "description": "Operant schedule executed on incorrect response. Default: EXT. A fixed-time schedule is a timeout (Ferster & Appel, 1961)."
         },
         "ITI": {
           "type": "number",
@@ -80,7 +80,7 @@
         },
         "falseAlarm": {
           "$ref": "../ast.schema.json#/$defs/ScheduleExpr",
-          "description": "Operant schedule executed on false alarm (NoGo stimulus + response). Overrides incorrect for NoGo errors. Default: = incorrect. Nevin (1969) SDT-style asymmetric arrangement."
+          "description": "Operant schedule executed on false alarm (NoGo stimulus + response). Overrides incorrect for NoGo errors. Default: = incorrect. A fixed-time schedule is a timeout (Terman & Terman, 1973)."
         },
         "ITI": {
           "type": "number",

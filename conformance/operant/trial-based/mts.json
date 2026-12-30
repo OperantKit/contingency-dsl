@@ -174,7 +174,7 @@
   },
   {
     "id": "mts_incorrect_ft_timeout",
-    "description": "Incorrect consequence as FT timeout (correction procedure proxy)",
+    "description": "FT 10-s timeout after an incorrect response, identity matching",
     "input": "MTS(comparisons=3, consequence=CRF, incorrect=FT10s, ITI=5s, type=identity)",
     "expected": {
       "type": "Program",

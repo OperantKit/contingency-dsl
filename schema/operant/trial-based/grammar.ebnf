@@ -57,9 +57,19 @@ trial_based_schedule ::= mts_schedule | gonogo_schedule
 ; Note: consequence/incorrect must be atomic_or_second | "CRF" | "EXT"
 ; via semantic constraints, fully avoiding LL(2) ambiguity with compound arg lists.
 ;
+; FT t as `incorrect` is a timeout of duration t, not a schedule: responses
+; have no effect, the ITI starts at its end, and the clock of `consequence`
+; stands still during it (Ferster & Appel, 1961). VT/RT there, and a
+; second-order schedule with FT/VT/RT in it, are undefined.
+;
 ; Cumming, W. W., & Berryman, R. (1965). The complex discriminated operant:
 ;   Studies of matching-to-sample and related problems. In D. I. Mostofsky
 ;   (Ed.), Stimulus generalization (pp. 284-330). Stanford University Press.
+;
+; Ferster, C. B., & Appel, J. B. (1961). Punishment of S-delta responding in
+;   matching to sample by time out from positive reinforcement. Journal of the
+;   Experimental Analysis of Behavior, 4(1), 45-56.
+;   https://doi.org/10.1901/jeab.1961.4-45
 ;
 ; Sidman, M. (1971). Reading and auditory-visual equivalences. Journal of
 ;   Speech and Hearing Research, 14(1), 5-13.
@@ -190,6 +200,10 @@ correction_spec ::= boolean | number | '"repeat_until_correct"'
 ;   FALSE ALARM        → execute falseAlarm (defaults to incorrect)
 ;   CORRECT REJECTION  → EXT (no programmed consequence; implicit)
 ;
+; FT t as `incorrect` or `falseAlarm` is a timeout of duration t, as in MTS:
+; from the end of the response window after a MISS, from the response after a
+; FALSE ALARM (Terman & Terman, 1973).
+;
 ; Skinner, B. F. (1938). The behavior of organisms: An experimental
 ;   analysis. Appleton-Century-Crofts.
 ;
@@ -203,6 +217,11 @@ correction_spec ::= boolean | number | '"repeat_until_correct"'
 ; Nevin, J. A. (1969). Signal detection theory and operant behavior.
 ;   Journal of the Experimental Analysis of Behavior, 12(3), 475-480.
 ;   https://doi.org/10.1901/jeab.1969.12-475
+;
+; Terman, M., & Terman, J. S. (1973). Latency differentiation of hits and
+;   false alarms in an operant-psychophysical test. Journal of the
+;   Experimental Analysis of Behavior, 20(3), 439-445.
+;   https://doi.org/10.1901/jeab.1973.20-439
 
 gonogo_schedule ::= "GoNoGo" "(" gonogo_kw_arg ("," gonogo_kw_arg)* ")"
 

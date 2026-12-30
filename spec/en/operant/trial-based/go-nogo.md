@@ -78,8 +78,8 @@ Trial structure:
    └─ window expires       → EVALUATE with response=false
 3. Evaluate (2×2 outcome matrix)
    ├─ Go + response        → HIT               → execute consequence
-   ├─ Go + no response     → MISS              → execute incorrect
-   ├─ NoGo + response      → FALSE ALARM       → execute falseAlarm
+   ├─ Go + no response     → MISS              → execute incorrect, or time out (FT; §7.1)
+   ├─ NoGo + response      → FALSE ALARM       → execute falseAlarm, or time out (FT; §7.1)
    └─ NoGo + no response   → CORRECT REJECTION → EXT (implicit)
 4. Inter-Trial Interval     (ITI duration, all stimuli off)
 5. → next trial
@@ -100,7 +100,7 @@ The standard Go/No-Go procedure has an inherent consequence asymmetry: hits are 
 
 This asymmetry is **procedural, not a design limitation**. The correct rejection is defined by the *absence* of a response during SΔ — there is no response to reinforce. Reinforcing correct rejections would require a different contingency (e.g., DRO within trials), which is a distinct procedure reserved for future extension.
 
-The `falseAlarm` parameter allows the common variant where false alarms receive a different consequence from misses — typically a timeout (Nevin, 1969). This models the signal-detection-theory arrangement where response bias is manipulated by differential consequences for the two error types.
+The `falseAlarm` parameter allows the common variant where false alarms receive a different consequence from misses — typically a timeout, with no consequence for a miss (Terman & Terman, 1973). The consequence of each of the four outcomes can be set independently in a signal-detection experiment (Nevin, 1969), and response bias is manipulated through them.
 
 ## 7. Consequence Parameters
 
@@ -110,15 +110,25 @@ The `falseAlarm` parameter allows the common variant where false alarms receive 
 |---|---|
 | `CRF` / `FR 1` | Every hit reinforced (most common) |
 | `EXT` | No feedback (probe trials, correct-rejection default) |
-| `FT 10-s` | Timeout (typically for `falseAlarm` or `incorrect`) |
+| `FT 10-s` | Timeout (for `falseAlarm` and `incorrect` only; §7.1) |
 | `VR 3` | Intermittent reinforcement (maintenance phase) |
+
+### 7.1 Timeout after an error
+
+`FT t` as `falseAlarm` or `incorrect` is a **timeout** of duration `t`, as in MTS (`mts.md` §5.1). No reinforcer follows the error, responses during the timeout have no effect and do not lengthen it, the ITI starts when it ends, and the clock of the `consequence` schedule stands still during it.
+
+- The timeout of a false alarm starts at the response.
+- The timeout of a miss starts at the end of the response window.
+- When `falseAlarm` is omitted, `incorrect=FT10s` is a timeout after both errors.
+
+What `mts.md` §5.1 leaves undefined for `incorrect` is undefined for `falseAlarm` and `incorrect` here, and a runtime must reject it.
 
 ## 8. Signal Detection Theory Arrangement
 
 The `falseAlarm` parameter enables the SDT-style asymmetric consequence arrangement (Nevin, 1969; Davison & Tustin, 1978):
 
 ```
--- Nevin (1969) style: false alarm → timeout, miss → extinction
+-- False alarm → timeout, miss → no consequence (Terman & Terman, 1973)
 GoNoGo(responseWindow=5s, consequence=CRF, incorrect=EXT,
        falseAlarm=FT10s, ITI=15s)
 ```
@@ -250,3 +260,4 @@ See inline references. Additional background:
 
 - Davison, M. C., & Tustin, R. D. (1978). The relation between the generalized matching law and signal-detection theory. *Journal of the Experimental Analysis of Behavior*, 29(2), 331–336. https://doi.org/10.1901/jeab.1978.29-331
 - Reynolds, G. S. (1961). Behavioral contrast. *Journal of the Experimental Analysis of Behavior*, 4(1), 57–71. https://doi.org/10.1901/jeab.1961.4-57
+- Terman, M., & Terman, J. S. (1973). Latency differentiation of hits and false alarms in an operant-psychophysical test. *Journal of the Experimental Analysis of Behavior*, 20(3), 439–445. https://doi.org/10.1901/jeab.1973.20-439

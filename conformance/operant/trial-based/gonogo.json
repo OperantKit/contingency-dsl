@@ -55,7 +55,7 @@
   },
   {
     "id": "gonogo_sdt_style",
-    "description": "SDT-style asymmetric arrangement (Nevin, 1969): false alarm → timeout, miss → EXT",
+    "description": "Asymmetric arrangement (Terman & Terman, 1973): false alarm → timeout, miss → EXT",
     "input": "GoNoGo(responseWindow=5s, consequence=CRF, incorrect=EXT, falseAlarm=FT10s, ITI=15s)",
     "expected": {
       "type": "Program",
