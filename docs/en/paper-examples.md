@@ -167,7 +167,7 @@ phase RTC_Test2:
 
 **Design:** Multiple VI 30-s VI 120-s. Seven conditions vary the number of schedule-stimulus association sessions (1, 2, 3, 5, 20). Each condition is followed by a 5-session extinction test. Conditions repeat with different association durations.
 
-**DSL features demonstrated:** `Mult`, `BO`, `@baseline`, `@algorithm`, phase-level annotations
+**DSL features demonstrated:** `Mult`, `BO`, `@components`, `@algorithm`, phase-level annotations
 
 ```
 -- Craig, Cunningham, & Shahan (2015) JEAB 103(3), 437-449
@@ -188,7 +188,7 @@ phase Baseline_C1:
     BO=30-s
   )
   @session_end(rule="time", time=30min)
-  @baseline(component_duration=3min, components_per_session=10, alternation="strict")
+  @components(duration=3-min, order="fixed", per_session=5)
 
 phase Extinction_C1:
   sessions = 5
@@ -223,8 +223,8 @@ phase Extinction_C2:
 ```
 
 **Notes:**
-- `BO=30-s` specifies the blackout (inter-component interval), distinct from `component_duration`.
-- `@baseline(...)` provides session structure metadata (component duration, alternation pattern).
+- `BO=30-s` specifies the blackout (inter-component interval), distinct from the `duration` of a component.
+- `@components(...)` says how the components are presented: 3 min each, in turn, five of each in a session.
 - Repeated phase structures with identical schedules motivate the `use` keyword for phase reuse (see syntax guide).
 
 ---
@@ -741,7 +741,7 @@ phase RenewalTest:
 |---------|---------------|-----------------|
 | Brown et al. (2020) | `Conc`, `phase`, `sessions` | Resurgence / translational |
 | McLean et al. (2012) | `Mult`, `sessions >=`, `stable()` | Behavioral momentum / parametric |
-| Craig et al. (2015) | `Mult`, `BO`, `@baseline`, `@algorithm` | Behavioral momentum / mass |
+| Craig et al. (2015) | `Mult`, `BO`, `@components`, `@algorithm` | Behavioral momentum / mass |
 | Broomer & Bouton (2022) | `Overlay`, `@context`, `@punisher` | Renewal / aversive control |
 | Estes & Skinner (1941) | `Pair.ForwardDelay`, `@cs`, `@us`, composed | CER / aversive Pavlovian |
 | Annau & Kamin (1961) | `progressive`, suppression ratio, composed | CER parametric / intensity |

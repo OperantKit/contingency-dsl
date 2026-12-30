@@ -115,6 +115,7 @@ T-C. @X は出版段階で必須か？（例: @species）
 | `@timeout` | N | N | N | Annotation | N | Y | — | **Tier 2**(条件付き) |
 | `@session_onset` | N | N | N | Annotation | N | Y | — | **Tier 2** |
 | `@reinforcer(clock_resume)` | N | N | N | Annotation | N | Y | — | **Tier 2** |
+| `@components` | N | N | N | Annotation | N | Y | — | **Tier 2** |
 | `@species`, `@strain` | N | N | N | Annotation | N | N | Y | **Tier 3** |
 | `@deprivation`, `@history`, `@n` | N | N | N | Annotation | N | N | Y | **Tier 3** |
 | `@pretraining` | N | N | N | Annotation | N | N | Y | **Tier 3** |

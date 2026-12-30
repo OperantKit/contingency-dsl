@@ -47,14 +47,15 @@ the DSL project supplies and maintains the reference implementation in
 | `@algorithm(name, n?, seed?)` | Selects the parameter-generation algorithm for stochastic schedules. | `@algorithm("fleshler-hoffman", n=12, seed=42)` |
 | `@post_blackout(duration)` | Blackout after each reinforcer. The schedule is not in effect during it. | `@post_blackout(duration=5-min)` |
 | `@random_timer` | How a random interval is made: every so many seconds, a reinforcer is set up with probability p | `@random_timer(every=1-s, p=0.0333)` |
+| `@components(duration?, order?, max_in_a_row?, per_session?, at_end?, unobtained?)` | How `Mult` or `Mix` presents its components. What is left out stays with the program that runs the schedule. | `@components(duration=60-s, order="random", max_in_a_row=2, per_session=12)` |
 | `@iti(distribution?, mean, jitter?)` | Intertrial interval. Defined in [respondent-annotator](../../spec/en/annotations/extensions/respondent-annotator.md) §4.3. | `@iti(distribution="fixed", mean=3-s)` |
 
 ## Scope and attachment
 
 `@clock`, `@warmup` and `@algorithm` are **program-level** annotations
 placed in the preamble. They modify the surrounding program rather than any single
-schedule node, and surface in the AST under `program_annotations`. `@post_blackout`, `@iti` and `@random_timer`
-can also be attached to a schedule or a phase.
+schedule node, and surface in the AST under `program_annotations`. `@post_blackout`, `@iti`, `@random_timer`
+and `@components` can also be attached to a schedule or a phase.
 
 ## Validation rules
 
@@ -70,6 +71,10 @@ can also be attached to a schedule or a phase.
 
 - `@post_blackout` `duration` must be a time > 0.
 - `@random_timer` `every` must be a time > 0, and `p` a number in (0, 1].
+- `@components` needs at least one parameter, and applies to `Mult` and `Mix`.
+  `duration` must be a time > 0; `max_in_a_row` and `per_session` integers >= 1;
+  `order` `fixed` or `random`; `at_end` `finish` or `cut`; `unobtained` `keep` or
+  `cancel`. `max_in_a_row` requires `order="random"`.
 - `@iti` `mean` must be a time > 0; `jitter`, when given, a time >= 0;
   `distribution`, when given, `fixed`, `uniform` or `exponential`.
 - A number without a unit is in the unit of `@clock` (seconds by default).

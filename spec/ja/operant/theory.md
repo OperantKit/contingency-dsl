@@ -134,6 +134,7 @@ Mult(VI 30-s @sd("tone"), EXT @s_delta("light"))
 - ランタイム挙動のシミュレーション (`contingency-core` の関心事)
 - 連続空間上の動作 (現行 DSL は離散事象ベース)
 - 被験体間のヨーク機構 (`experiment-core` 層で扱う)
+- `Mult` / `Mix` の要素が切り替わる時機 (実行側が決める。注釈 `@components` で指定できる)
 
 ---
 

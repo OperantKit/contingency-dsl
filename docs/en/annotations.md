@@ -83,7 +83,7 @@ Subjects / Apparatus / Measurement).
 
 | JEAB Category | Annotator | Keywords |
 |---|---|---|
-| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
+| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@components`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
 | Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n`, `@sex`, `@age`, `@housing`, `@body_weight`, `@prefeeding`, `@pretraining` |
 | Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder`, `@retracted` |
 | Measurement | `measurement-annotator` | `@session_end`, `@baseline`, `@steady_state`, `@dependent_measure`, `@training_volume`, `@microstructure`, `@phase_end`, `@logging`, `@iri_window`, `@warmup_exclude` |
@@ -138,6 +138,8 @@ Conc(VI 30-s, VI 60-s, COD=2-s)
 - Verify that each `Conc` component has an assigned operandum (referential integrity)
 - Compile to: *"Two response levers were available. The left lever (red light) operated on VI 30-s and the right lever (green light) on VI 60-s. Reinforcement consisted of 3-s access to 10% sucrose solution."*
 
+**`@reinforcer` `clock_resume` parameter:** When the clock of the schedule runs again after a reinforcer: `"delivery"`, `"availability"` or `"post_consumption"`. With `"post_consumption"` the time with the reinforcer is not counted, in the schedule or in the `duration` of `@components`.
+
 **`@reinforcer` `access_duration` parameter:** Reinforcer access duration (seconds the hopper remains raised, or access time to the pellet) is owned by `@reinforcer` as an attribute of the reinforcer itself. Ferster & Skinner (1957) used 4-s hopper access as standard but never included it in schedule notation. Making this implicit parameter explicit guarantees reproducibility.
 
 **What does NOT belong here:**
@@ -163,6 +165,7 @@ Declares **session-level temporal parameters** that affect reproducibility.
 | `@iti` | Inter-Trial Interval | `@iti(distribution="fixed", mean=10-s)` |
 | `@post_blackout` | Post-reinforcement blackout (schedule-inactive period after reinforcer access) | `@post_blackout(duration=2)` |
 | `@random_timer` | How a random interval is made: every so many seconds, a reinforcer is set up with probability p | `@random_timer(every=1-s, p=0.0333)` |
+| `@components` | How `Mult` or `Mix` presents its components: duration, order (`"fixed"` or `"random"`), how many times in a row, presentations of each in a session, what happens at the end of a component | `@components(duration=60-s, order="random", max_in_a_row=2, per_session=12, at_end="finish", unobtained="keep")` |
 
 Note: `@blackout` and `@cod` were initially proposed as temporal annotations but have been **promoted to core grammar** as keyword arguments (`BO=5-s`, `COD=2-s`) because they directly affect contingency structure.
 

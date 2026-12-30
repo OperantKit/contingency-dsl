@@ -83,7 +83,7 @@ Subjects / Apparatus / Measurement) と **1:1 で対応する 4 つの推奨ア�
 
 | JEAB カテゴリ | Annotator | Keywords |
 |---|---|---|
-| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
+| Procedure | `procedure-annotator` (stimulus + temporal + context + design sub) | `@reinforcer`, `@sd`, `@brief`, `@clock`, `@warmup`, `@algorithm`, `@iti`, `@post_blackout`, `@random_timer`, `@components`, `@signal`, `@context`, `@session_days`, `@exposures`, `@counterbalance` |
 | Subjects | `subjects-annotator` | `@species`, `@strain`, `@deprivation`, `@history`, `@n`, `@sex`, `@age`, `@housing`, `@body_weight`, `@prefeeding`, `@pretraining` |
 | Apparatus | `apparatus-annotator` | `@chamber`, `@operandum`, `@interface`, `@hardware` (alias: `@hw`), `@feeder`, `@retracted` |
 | Measurement | `measurement-annotator` | `@session_end`, `@baseline`, `@steady_state` |
@@ -137,6 +137,8 @@ Conc(VI 30-s, VI 60-s, COD=2-s)
 - 各 `Conc` 成分にオペランダムが割り当てられているか検証できる (参照整合性)
 - コンパイル結果: *「2つの反応レバーが利用可能であった。左レバー (赤色光) は VI 30秒、右レバー (緑色光) は VI 60秒で動作した。強化子は 10%ショ糖溶液への3秒間アクセスであった。」*
 
+**`@reinforcer` の `clock_resume` パラメータ:** 強化子の後、スケジュールの時計がいつ再び進むか。`"delivery"`、`"availability"`、`"post_consumption"` のどれか。`"post_consumption"` では、強化子を摂取している時間を、スケジュールにも `@components` の `duration` にも数えない。
+
 **`@reinforcer` の `access_duration` パラメータ:** 強化子アクセス時間 (ホッパーが上昇位置にある秒数、ペレットへのアクセス時間) は強化子の属性として `@reinforcer` が所有する。Ferster & Skinner (1957) は 4 秒のホッパーアクセスを標準としたが、スケジュール表記には含めなかった。この暗黙パラメータを明示することで再現性を保証する。
 
 **ここに属さないもの:**
@@ -162,6 +164,7 @@ Conc(VI 30-s, VI 60-s, COD=2-s)
 | `@iti` | 試行間間隔 (Inter-Trial Interval) | `@iti(distribution="fixed", mean=10-s)` |
 | `@post_blackout` | 強化後ブラックアウト (強化子アクセス終了後の非活性期間) | `@post_blackout(duration=2)` |
 | `@random_timer` | ランダム間隔の作り方。一定の秒数ごとに、確率 p で強化子を用意する | `@random_timer(every=1-s, p=0.0333)` |
+| `@components` | `Mult`・`Mix` の成分の出し方。長さ、順序 (`"fixed"` か `"random"`)、同じ成分が続いてよい回数、各成分の 1 セッションの回数、成分の終わりの扱い | `@components(duration=60-s, order="random", max_in_a_row=2, per_session=12, at_end="finish", unobtained="keep")` |
 
 注: `@blackout` と `@cod` は当初 temporal annotation として提案されたが、随伴性構造に直接影響するため**コア文法にキーワード引数として昇格済み**(`BO=5-s`, `COD=2-s`)。
 

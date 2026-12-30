@@ -1091,6 +1091,8 @@ delivered if and only if:
 S(t) ∉ { S(t-1), S(t-2), ..., S(t-n) }
 ```
 
+A session starts from the canonical initial state (Definition 3), so the comparison starts again in each session: the first unit is reinforced, and while fewer than *n* units have been completed, a unit is compared with those there are.
+
 **Syntax.**
 
 ```
@@ -1671,10 +1673,9 @@ This captures the formal fact that Tand and Chain are procedurally identical fro
     δ((s₁, …, sₙ, k), e) =
         let (s'ₖ, oₖ) = δₖ(sₖ, e)                    -- only active component processes event
         let s'ⱼ = sⱼ for j ≠ k                         -- inactive components frozen
-        in if oₖ = Reinforced
-            then ((s'₁, …, s'ₙ, switch(k, n)), Reinforced)   -- environment selects next
-            else ((s'₁, …, s'ₙ, k), None)
-    switch: component transition function (environment-controlled, not schedule-determined)
+        in ((s'₁, …, s'ₙ, switch(k, e, oₖ)), oₖ)       -- environment selects next
+    switch: component transition function (environment-controlled, not schedule-determined).
+        It may return k, and may depend on the time and on oₖ; the expression does not say how.
 ```
 
 `⟦Mix(S₁, …, Sₙ)⟧` has identical structure — the Mult/Mix distinction is discriminability, parallel to Chain/Tand:
@@ -2021,7 +2022,7 @@ Token economies involve state accumulation (addition, subtraction, and exchange 
 
 ### N-2. Mult / Mix component transition timing
 
-`Mult(FR5, EXT)` and `Mix(VI30, EXT)` declare the component schedule structure, but inter-component switching timing (random, fixed-duration, performance-contingent) is dynamic control that belongs to the contingency-core runtime. The DSL only declares each component's contingency structure.
+`Mult(FR5, EXT)` and `Mix(VI30, EXT)` declare the component schedule structure, but inter-component switching timing (random, fixed-duration, performance-contingent) is dynamic control that belongs to the contingency-core runtime. The DSL only declares each component's contingency structure. The annotation `@components` specifies the presentation of the components (duration, order, presentations in a session, the end of a component), as `@algorithm` specifies the values of a variable schedule: it adds what the expression leaves open and changes nothing that the expression says. A program that cannot present the components as declared rejects the expression.
 
 ### N-3. Inter-session schedule progression
 

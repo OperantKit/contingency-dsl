@@ -95,6 +95,8 @@ Mix(FR 5, FR 10, BO=3-s)         -- Mix with blackout, undiscriminated
 
 **Blackout (BO)** is a response-independent dark period between components, structurally symmetric with COD's role in Conc. See `operant/theory.md §2.5` for the BO specification.
 
+The expression does not say when the components change. The annotation `@components` does: `Mult(VI 30-s, EXT) @components(duration=60-s, order="random")`.
+
 **Canonical references:**
 - Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*. Appleton-Century-Crofts. (Ch. 13–14)
 - Reynolds, G. S. (1961). Behavioral contrast. *Journal of the Experimental Analysis of Behavior*, 4(1), 57–71. https://doi.org/10.1901/jeab.1961.4-57

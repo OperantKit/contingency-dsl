@@ -33,6 +33,12 @@
           "minimum": 0,
           "required": false,
           "description": "Access duration in seconds"
+        },
+        "clock_resume": {
+          "type": "string",
+          "enum": ["delivery", "availability", "post_consumption"],
+          "required": false,
+          "description": "When the clock of the schedule runs again after a reinforcer is set up: at its delivery, when it becomes available, or when its consumption is over"
         }
       },
       "aliases": ["punisher", "consequentStimulus"],

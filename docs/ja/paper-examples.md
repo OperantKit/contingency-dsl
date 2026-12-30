@@ -192,7 +192,7 @@ phase Baseline_C1:
     BO=30-s
   )
   @session_end(rule="time", time=30min)
-  @baseline(component_duration=3min, components_per_session=10, alternation="strict")
+  @components(duration=3-min, order="fixed", per_session=5)
 
 phase Extinction_C1:
   sessions = 5
@@ -227,8 +227,8 @@ phase Extinction_C2:
 ```
 
 **注記:**
-- `BO=30-s` はブラックアウト (成分間インターバル) を指定する。`component_duration` とは異なる。
-- `@baseline(...)` はセッション構造のメタデータ (成分持続時間、交替パターン) を提供する。
+- `BO=30-s` はブラックアウト (成分間インターバル) を指定する。成分の `duration` とは異なる。
+- `@components(...)` は成分の出し方を示す。3 分ずつ交互に、1 セッションに 5 回ずつ。
 - 同一スケジュールを持つフェーズの繰り返しは、フェーズ再利用のための `use` キーワードの動機となる (syntax guide 参照)。
 
 ---

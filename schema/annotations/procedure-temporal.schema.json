@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://operantkit.dev/contingency-dsl/schema/annotations/procedure-temporal.schema.json",
   "title": "procedure-annotator/temporal",
-  "description": "JEAB Procedure category, temporal sub-annotator. Declares session-level temporal structure: time units, warm-up intervals, and algorithmic parameters.",
+  "description": "JEAB Procedure category, temporal sub-annotator. Declares session-level temporal structure: time units, warm-up intervals, algorithmic parameters, and the presentation of the components of Mult and Mix.",
   "category": "Procedure",
   "sub_annotator": "temporal",
   "version": "1.0",
@@ -98,6 +98,57 @@
         }
       },
       "reference": null
+    },
+    "components": {
+      "description": "How Mult or Mix presents its components. The schedule expression leaves the switching to the program that runs it (spec/en/operant/theory.md, N-2), as it leaves the values of a variable schedule; this annotation specifies it, as @algorithm does for the values. What is left out stays with that program. A program that cannot present the components as declared rejects the expression.",
+      "scope": ["program", "schedule", "phase"],
+      "positional": null,
+      "params": {
+        "duration": {
+          "type": ["time_value", "number"],
+          "exclusiveMinimum": 0,
+          "required": false,
+          "description": "Length of one presentation of a component. It is timed on the clock of the schedule: when @reinforcer(clock_resume=\"post_consumption\") stops the clock, the time with the reinforcer is not counted. A number without a unit is in the unit of @clock (seconds by default)"
+        },
+        "order": {
+          "type": "string",
+          "enum": ["fixed", "random"],
+          "required": false,
+          "description": "'fixed': in the order written, again and again. 'random': the next component is drawn at random"
+        },
+        "max_in_a_row": {
+          "type": "integer",
+          "minimum": 1,
+          "required": false,
+          "description": "How many times in a row the same component can be presented. Only with order=\"random\""
+        },
+        "per_session": {
+          "type": "integer",
+          "minimum": 1,
+          "required": false,
+          "description": "Presentations of each component in a session"
+        },
+        "at_end": {
+          "type": "string",
+          "enum": ["finish", "cut"],
+          "required": false,
+          "description": "When the time of a component is over during a delay of reinforcement or a reinforcer: 'finish' keeps the component until the reinforcer is over; 'cut' ends it at once"
+        },
+        "unobtained": {
+          "type": "string",
+          "enum": ["keep", "cancel"],
+          "required": false,
+          "description": "A reinforcer that was set up and not obtained before the component ended: 'keep' holds it for the next presentation of the component; 'cancel' cancels it"
+        }
+      },
+      "errors": {
+        "COMPONENTS_EMPTY": "At least one parameter is required",
+        "COMPONENTS_MULTIPLE": "At most one @components per program, phase or schedule",
+        "COMPONENTS_WRONG_SCHEDULE": "@components applies to Mult and Mix",
+        "COMPONENTS_MAX_IN_A_ROW_WITHOUT_RANDOM": "max_in_a_row requires order=\"random\"",
+        "COMPONENTS_INVALID_<PARAMETER>": "The value of the parameter is not accepted"
+      },
+      "reference": "Podlesnik, C. A., Jimenez-Gomez, C., Ward, R. D., & Shahan, T. A. (2006). Resistance to change of responding maintained by unsignaled delays to reinforcement: A response-bout analysis. Journal of the Experimental Analysis of Behavior, 85(3), 329-347. https://doi.org/10.1901/jeab.2006.47-05"
     }
   }
 }

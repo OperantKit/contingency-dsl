@@ -95,6 +95,8 @@ Mix(FR 5, FR 10, BO=3-s)         -- ブラックアウト付き混合、弁別�
 
 **ブラックアウト (BO)** は要素間の反応非依存な暗期であり、`Conc` における COD の役割と構造的に対称である。BO 仕様は `operant/theory.md §2.5` を参照。
 
+要素がいつ切り替わるかは、式では決めない。注釈 `@components` で指定する: `Mult(VI 30-s, EXT) @components(duration=60-s, order="random")`。
+
 **標準参照:**
 - Ferster, C. B., & Skinner, B. F. (1957). *Schedules of reinforcement*. Appleton-Century-Crofts.(第 13〜14 章)
 - Reynolds, G. S. (1961). Behavioral contrast. *Journal of the Experimental Analysis of Behavior*, 4(1), 57–71. https://doi.org/10.1901/jeab.1961.4-57

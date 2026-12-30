@@ -117,6 +117,7 @@ T-C. Is @X required in the publication phase? (e.g., @species)
 | `@timeout` | N | N | N | Annotation | N | Y | — | **Tier 2** (conditional) |
 | `@session_onset` | N | N | N | Annotation | N | Y | — | **Tier 2** |
 | `@reinforcer(clock_resume)` | N | N | N | Annotation | N | Y | — | **Tier 2** |
+| `@components` | N | N | N | Annotation | N | Y | — | **Tier 2** |
 | `@species`, `@strain` | N | N | N | Annotation | N | N | Y | **Tier 3** |
 | `@deprivation`, `@history`, `@n` | N | N | N | Annotation | N | N | Y | **Tier 3** |
 | `@pretraining` | N | N | N | Annotation | N | N | Y | **Tier 3** |

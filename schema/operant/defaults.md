@@ -401,7 +401,9 @@ S(t) ∉ { S(t-1), S(t-2), ..., S(t-n) }
 ```
 
 In words: reinforce only if the current unit differs from each of the
-previous n units.
+previous n units. The comparison starts again in each session: the first unit
+is reinforced, and while fewer than n units have been completed, a unit is
+compared with those there are.
 
 References:
 - Page, S., & Neuringer, A. (1985). Variability is an operant. *Journal of

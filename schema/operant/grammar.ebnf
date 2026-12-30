@@ -657,7 +657,7 @@ string_literal     ::= '"' [^"]* '"'
 ;     ├── stimulus        : "reinforcer" (aliases: "punisher",
 ;     │                     "consequentStimulus") | "sd" | "brief" | "signal"
 ;     ├── temporal        : "clock" | "warmup" | "algorithm" | "post_blackout" | "iti"
-;     │                     | "random_timer"
+;     │                     | "random_timer" | "components"
 ;     ├── context         : "context"    (environmental context for renewal/ABA designs; Bouton, 2002)
 ;     └── design          : "session_days" | "exposures" | "counterbalance"
 ;
