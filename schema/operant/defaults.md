@@ -550,7 +550,7 @@ parameters are mandatory; **there is no default value** for any of them.
 | ITI | — | `DiscrimAv(..., ITI=3min, ...)` | Time (s/ms/min), strictly positive, unit required, must be > CSUSInterval | YES |
 | mode | — | `DiscrimAv(..., mode=response_terminated, ...)` | `fixed` \| `response_terminated` | YES |
 | ShockDuration | — | `DiscrimAv(..., ShockDuration=0.5s)` | Time (s/ms/min), strictly positive, unit required | YES (mode=fixed only) |
-| MaxShock | — | `DiscrimAv(..., MaxShock=2min)` | Time (s/ms/min), strictly positive, unit required | NO (mode=response_terminated only, default=no cutoff) |
+| MaxShock | — | `DiscrimAv(..., MaxShock=110s)` | Time (s/ms/min), strictly positive, unit required | NO (mode=response_terminated only, default=no cutoff) |
 
 - `CSUSInterval`, `ITI`, and `mode` must all be specified. Missing any → `MISSING_DA_PARAM`.
 - Temporal parameters must carry a time unit. Dimensionless → `DA_TIME_UNIT_REQUIRED`.
@@ -569,11 +569,14 @@ respond within CSUSInterval (escape/failure trial), the US is delivered:
 
 - `mode=fixed`: US is presented for exactly `ShockDuration`.
 - `mode=response_terminated`: US continues until the subject responds (terminates the US).
-  Optional `MaxShock` sets a safety cutoff (Solomon & Wynne, 1953 used 2min).
+  Optional `MaxShock` sets a safety cutoff, measured from US onset. Solomon &
+  Wynne (1953) ended a trial 2 min after CS onset, which with their
+  CSUSInterval of 10 s is `MaxShock=110s`.
 
 ```
 next_cs(t) = current_cs_onset + ITI
 us_onset = current_cs_onset + CSUSInterval  (if no avoidance response)
+us_end   = min(response_time, us_onset + MaxShock)  (mode=response_terminated)
 ```
 
 References:

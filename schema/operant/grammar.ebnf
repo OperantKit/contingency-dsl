@@ -467,7 +467,8 @@ sidman_kw         ::= "SSI" | "ShockShockInterval"
 ;   interval (CSUSInterval). A response during the CS prevents the US
 ;   (avoidance trial). On failure, the US is either:
 ;     mode=fixed:  presented for a fixed ShockDuration
-;     mode=response_terminated: terminated by a response (optional MaxShock safety cutoff)
+;     mode=response_terminated: terminated by a response (optional MaxShock
+;                               safety cutoff, measured from US onset)
 ;   ITI is measured CS-onset → next-CS-onset.
 ;
 ; Reference: Solomon, R. L., & Wynne, L. C. (1953). Traumatic avoidance

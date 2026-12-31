@@ -267,7 +267,7 @@ Mult(Lag(5, length=8), CRF, BO=5-s)
 > **キーワード:** `DiscriminatedAvoidance` (短縮形: `DiscrimAv`)
 
 ```
-DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=2-min)
+DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=110-s)
   @punisher("shock", intensity="1.0mA")
   @sd("light", modality="visual")
   @species("dog")
@@ -275,7 +275,7 @@ DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, M
 
 **何をするか:** 光 CS が呈示される。イヌが 10 秒以内にバリアを跳び越えれば電撃
 は回避される (回避試行)。10秒以内に反応しなければ電撃が開始され、イヌが跳ぶ
-まで継続する (逃避試行)。2分の安全カットオフあり。次の CS は現在の CS 提示から
+まで、長くても 110 秒まで継続する (逃避試行)。試行は CS の開始から 2 分で終わる。次の CS は現在の CS 提示から
 3分後に出現する。
 
 **なぜ存在するか:** Solomon & Wynne (1953) は、弁別回避が極めて持続的な行動を

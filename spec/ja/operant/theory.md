@@ -105,7 +105,7 @@ Mult(VI 30-s @sd("tone"), EXT @s_delta("light"))
 
 - **Sidman 自由オペラント回避** (`Sidman`, §2.7): SSI (Shock-Shock Interval) と RSI (Response-Shock Interval) の 2 温度パラメータ。`next_shock(t) = max(last_shock + SSI, last_response + RSI)`。反応が*将来*のショックを延期する (Sidman, 1953)。
 - **自由オペラント逃避** (`Escape`, §2.7b): 連続嫌悪刺激が基線で提示され、各反応が刺激を SafeDuration だけ停止させる。任意の `MaxShock` が無反応時の安全カットオフを与える。Sidman の reset-delay 論理とは質的に異なるため、first-class primitive として独立 AST ノードを持つ (Dinsmoor, 1977; Dinsmoor & Hughes, 1956)。
-- **弁別回避** (`DiscrimAv`, §2.9): CS (警告刺激) が CSUSInterval 後に US を予告する試行ベース手続き。`mode=fixed` は固定 `ShockDuration`、`mode=response_terminated` は反応が進行中の US を終了させる (Solomon & Wynne, 1953)。
+- **弁別回避** (`DiscrimAv`, §2.9): CS (警告刺激) が CSUSInterval 後に US を予告する試行ベース手続き。`mode=fixed` は固定 `ShockDuration`、`mode=response_terminated` は反応が進行中の US を終了させる。任意の `MaxShock` は US の開始から数える打ち切りで、反応の無い試行は CS の開始から `CSUSInterval + MaxShock` で終わる。Solomon & Wynne (1953) は CS の開始から 2 分で試行を打ち切った。CSUSInterval が 10 秒なので `MaxShock=110-s` にあたる。
 
 **命名規約:** AST 中の文字列値は 2 つの lexically 交わらない規約に従う。`kind` (ノード型判別子) は PascalCase のプリミティブ名を取る (`"Sidman"`, `"DiscrimAv"`, `"Escape"`)。パラメータ enum 値は snake_case を取る (DiscrimAv mode の `"fixed"`, `"response_terminated"`、TimeUnit の `"s"`, `"ms"`, `"min"` 等)。両者の文字列はケース変異下でも共有しないため、`ast.kind == "Escape"` (自由オペラント Escape プリミティブ) と `ast.params.mode == "response_terminated"` (DiscrimAv の response-terminated モード) は混同し得ない。初期仕様では `mode="escape"` (小文字) を用いていたが、`kind="Escape"` との大文字小文字違いの衝突を避けるため `"response_terminated"` にリネームした。
 

@@ -587,7 +587,7 @@
         },
         "MaxShock": {
           "type": "object",
-          "description": "Safety cutoff for response-terminated US (Solomon & Wynne, 1953 used 2min). Optional when mode=response_terminated; forbidden when mode=fixed. Null/absent = no cutoff.",
+          "description": "Safety cutoff for response-terminated US, measured from US onset (Solomon & Wynne, 1953, ended a trial 2 min after CS onset: 110 s with their CSUSInterval of 10 s). Optional when mode=response_terminated; forbidden when mode=fixed. Null/absent = no cutoff.",
           "properties": {
             "value": { "type": "number", "exclusiveMinimum": 0 },
             "time_unit": { "$ref": "#/$defs/TimeUnit" }

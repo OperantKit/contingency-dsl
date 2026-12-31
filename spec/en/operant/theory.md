@@ -1181,16 +1181,19 @@ aversive-schedule primitive in the `aversive_schedule` production.
 - **mode** (required): `fixed` or `response_terminated`.
   - `fixed`: US is presented for a fixed `ShockDuration`.
   - `response_terminated`: US continues until the subject responds.
-    Optional `MaxShock` sets a safety cutoff.
+    Optional `MaxShock` sets a safety cutoff, timed from US onset.
 - **ShockDuration** (required for mode=fixed): duration of the fixed US.
 - **MaxShock** (optional for mode=response_terminated): safety cutoff for
-  response-terminated US. Solomon & Wynne (1953) used a 2-minute cutoff.
+  response-terminated US, measured from US onset. A trial without a response
+  therefore ends `CSUSInterval + MaxShock` after CS onset. Solomon & Wynne
+  (1953) ended a trial 2 minutes after CS onset; with their CSUSInterval of
+  10 s this is `MaxShock=110-s`.
 
 **Syntax.**
 
 ```
 DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated)
-DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=2-min)
+DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=110-s)
 DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=fixed, ShockDuration=0.5-s)
 DiscrimAv(CSUSInterval=10-s, ITI=3-min, mode=response_terminated)  -- short alias
 ```
@@ -1210,7 +1213,7 @@ DiscrimAv(CSUSInterval=10-s, ITI=3-min, mode=response_terminated)  -- short alia
 definition. `@punisher` is recommended:
 
 ```
-DiscrimAv(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=2-min)
+DiscrimAv(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=110-s)
   @punisher("shock", intensity="1.0mA")
   @sd("light", modality="visual")
 ```

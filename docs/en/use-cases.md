@@ -286,7 +286,7 @@ aversive control studies.
 > **Keyword:** `DiscriminatedAvoidance` (short alias: `DiscrimAv`)
 
 ```
-DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=2-min)
+DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, MaxShock=110-s)
   @punisher("shock", intensity="1.0mA")
   @sd("light", modality="visual")
   @species("dog")
@@ -294,8 +294,8 @@ DiscriminatedAvoidance(CSUSInterval=10-s, ITI=3-min, mode=response_terminated, M
 
 **What this does:** A light CS is presented. If the dog jumps the barrier within
 10 seconds, shock is avoided (avoidance trial). If the dog fails to respond
-within 10s, shock begins and continues until the dog jumps (escape trial), with
-a 2-minute safety cutoff. The next CS appears 3 minutes after the current CS
+within 10s, shock begins and continues until the dog jumps (escape trial), for
+110 seconds at most: the trial ends 2 minutes after CS onset. The next CS appears 3 minutes after the current CS
 onset regardless of trial outcome.
 
 **Why it exists:** Solomon & Wynne (1953) demonstrated that discriminated
