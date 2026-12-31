@@ -602,11 +602,11 @@
 
     "EscapeParams": {
       "type": "object",
-      "description": "Parameters for free-operant escape (Dinsmoor, 1977; Dinsmoor & Hughes, 1956). SafeDuration is mandatory (no default). MaxShock is an optional IACUC-style safety cutoff on uninterrupted shock exposure since the last response. Operational semantics: shock is on iff t - last_response_time > SafeDuration (or no response has occurred yet).",
+      "description": "Parameters for free-operant escape (Keller, 1941; Dinsmoor & Hughes, 1956). SafeDuration is mandatory (no default). MaxShock is an optional IACUC-style safety cutoff on uninterrupted shock exposure, measured from each onset. Operational semantics: shock comes on at the start and goes off at the first response while it is on, or MaxShock after its onset; it comes on again SafeDuration later. A response while it is off changes nothing.",
       "properties": {
         "SafeDuration": {
           "type": "object",
-          "description": "Safe-period duration: the interval after each response during which the aversive stimulus is terminated. Must be positive; time unit required.",
+          "description": "Safe-period duration: how long the aversive stimulus stays off once a response, or MaxShock, has terminated it. A response during it does not change its length. Must be positive; time unit required.",
           "properties": {
             "value": { "type": "number", "exclusiveMinimum": 0 },
             "time_unit": { "$ref": "#/$defs/TimeUnit" }
@@ -616,7 +616,7 @@
         },
         "MaxShock": {
           "type": "object",
-          "description": "Safety cutoff on uninterrupted shock exposure since the last response (or session start if no response has occurred). Optional; absence = no cutoff (runtime-layer decision on unresponsive sessions). Must be positive when present; time unit required. Linter warns if MaxShock <= SafeDuration.",
+          "description": "Safety cutoff on uninterrupted shock exposure, measured from each onset of the stimulus. At the cutoff the stimulus goes off for SafeDuration and comes on again. Optional; absence = no cutoff (runtime-layer decision on unresponsive sessions). Must be positive when present; time unit required. Linter warns if MaxShock <= SafeDuration.",
           "properties": {
             "value": { "type": "number", "exclusiveMinimum": 0 },
             "time_unit": { "$ref": "#/$defs/TimeUnit" }

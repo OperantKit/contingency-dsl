@@ -465,8 +465,8 @@ References:
 - Time unit is mandatory for each parameter. Dimensionless → `ESCAPE_TIME_UNIT_REQUIRED`.
 - Values must be strictly positive. Non-positive → `ESCAPE_NONPOSITIVE_PARAM`.
 - `MaxShock <= SafeDuration` triggers linter WARNING `ESCAPE_MAX_TOO_SHORT`:
-  if the safety cutoff does not exceed the safe window a single response opens,
-  the free-operant structure degenerates. Comparison is performed after
+  the stimulus could then never be on for longer than it is off, so the two
+  values may have been interchanged. Comparison is performed after
   normalizing both values to seconds (1min=60s, 1ms=0.001s). For example,
   `SafeDuration=5min, MaxShock=200s` compares 300s vs 200s and emits the
   warning (200s < 300s).
@@ -481,17 +481,21 @@ References:
   flagged for explicit safety specification.
 
 **Semantics.** A continuous aversive stimulus (typically shock) is on by
-default. Each response terminates the stimulus for `SafeDuration`; after that
-window elapses the stimulus resumes. Optional `MaxShock` caps uninterrupted
-exposure since the last response:
+default. A response while it is on terminates it for `SafeDuration`; after that
+window elapses the stimulus resumes. A response during the window does not
+change its length. Optional `MaxShock` caps uninterrupted exposure, measured
+from each onset; at the cap the stimulus goes off for `SafeDuration` as after a
+response:
 
 ```
-shock_on(t) = true   iff t - last_response_time > SafeDuration
-                     (or no response has occurred yet)
-shock_on(t) = false  otherwise
+onset(1)   = start of the session
+offset(k)  = min(first response at or after onset(k),
+                 onset(k) + MaxShock)          (without MaxShock: the response)
+onset(k+1) = offset(k) + SafeDuration
+shock_on(t) = true   iff onset(k) <= t < offset(k) for some k
 ```
 
-Unlike Sidman avoidance, there is no reset-delay logic (each response does
+Unlike Sidman avoidance, there is no reset-delay logic (a response does
 not postpone a scheduled future shock; it turns off the currently-active
 stimulus). Unlike `DiscrimAv(mode=response_terminated)`, there is no CS and no trial
 structure.
@@ -501,9 +505,10 @@ structure.
 `Sidman(SSI=0, RSI=n)` was considered as a shorthand but rejected. The
 numerical state-transition behavior of `Sidman(SSI=0, RSI=n)` and
 `Escape(SafeDuration=n)` coincide for many response patterns: in both cases
-shocks fire at `last_response + n`. The structural distinction that justifies
-a separate primitive lives in the **duty-cycle of the aversive stimulus**,
-not in the next-shock timer:
+the shock comes `n` after a response that ended it. (A response between shocks
+postpones the next one in Sidman avoidance and changes nothing in escape.) The
+main distinction that justifies a separate primitive lives in the
+**duty-cycle of the aversive stimulus**, not in the next-shock timer:
 
 - **Sidman avoidance:** the aversive stimulus is a *pulse train*. It fires
   at discrete events (at `last_shock + SSI` in the no-response limit, at
@@ -511,8 +516,8 @@ not in the next-shock timer:
   stimulus is absent. Sidman's baseline duty cycle is bounded by the
   proportion of time shock is actually on (short pulse duration ≪ SSI).
 - **Escape:** the aversive stimulus is *continuous*. At baseline the
-  stimulus is on 100% of the time; each response punches out a safe window
-  of length `SafeDuration`. Escape's baseline duty cycle is, absent
+  stimulus is on 100% of the time; a response while it is on punches out a
+  safe window of length `SafeDuration`. Escape's baseline duty cycle is, absent
   responses, 100%.
 
 These are different physical arrangements of the aversive stimulus, not
@@ -528,6 +533,8 @@ that keeps FT/VT/RT first-class rather than reducing them to `Interval`
 with a zero response requirement — the procedural reality is distinct.
 
 References:
+- Keller, F. S. (1941). Light-aversion in the white rat. *The Psychological
+  Record*, 4, 235-250. https://doi.org/10.1007/bf03393248
 - Dinsmoor, J. A. (1977). Escape, avoidance, punishment: Where do we stand?
   *JEAB*, 28(1), 83-95. https://doi.org/10.1901/jeab.1977.28-83
 - Dinsmoor, J. A., & Hughes, L. H. (1956). Training rats to press a bar to

@@ -926,8 +926,8 @@ additive. It includes `Sidman` (free-operant avoidance, §2.7),
 
 Free-operant escape is the canonical arrangement in which an ongoing
 aversive stimulus is terminated by responding: a continuous stimulus (e.g.,
-shock) is on by default and each response turns it off for a fixed safe
-period (Dinsmoor & Hughes, 1956; Dinsmoor, 1977; Hineline, 1977). It is
+shock) is on by default and a response turns it off for a fixed safe
+period (Keller, 1941; Dinsmoor & Hughes, 1956). It is
 distinct from both Sidman avoidance (which postpones a *scheduled* future
 shock via a reset-delay rule) and discriminated avoidance (which prevents
 a US signaled by a CS within a trial structure).
@@ -939,30 +939,40 @@ The DSL introduces a dedicated primitive, `Escape`, in the
 **Procedural definition.** One required temporal parameter and one optional
 safety parameter:
 
-- **SafeDuration**: duration of the safe period after each response, during
-  which the aversive stimulus is terminated. After the safe period, the
-  stimulus resumes.
+- **SafeDuration**: duration of the safe period that begins when the aversive
+  stimulus is terminated. After the safe period, the stimulus resumes. Only a
+  response while the stimulus is on begins a safe period; a response during
+  the safe period does not change its length (Keller, 1941; Dinsmoor &
+  Hughes, 1956).
 - **MaxShock** *(optional)*: IACUC-style safety cutoff on uninterrupted
-  shock exposure since the last response (or session start if none has
-  occurred). Omission means no cutoff; the runtime layer decides how to
+  shock exposure, measured from each onset of the stimulus. At the cutoff the
+  stimulus goes off without a response, stays off for `SafeDuration`, and
+  resumes. Omission means no cutoff; the runtime layer decides how to
   handle fully-unresponsive sessions.
 
 Operational semantics:
 
 ```
-shock_on(t) = true   iff t - last_response_time > SafeDuration
-                     (or no response has occurred yet)
-shock_on(t) = false  otherwise
+onset(1)   = start of the session
+offset(k)  = min(first response at or after onset(k),
+                 onset(k) + MaxShock)          (without MaxShock: the response)
+onset(k+1) = offset(k) + SafeDuration
+shock_on(t) = true   iff onset(k) <= t < offset(k) for some k
 ```
 
+With `Escape(SafeDuration=5-s)` and responses at 3 s and 6 s, the stimulus is
+on from 0 to 3 s and comes on again at 8 s: the response at 6 s changes
+nothing. With `Escape(SafeDuration=5-s, MaxShock=10-s)` and no response, it is
+on from 0 to 10 s, from 15 to 25 s, and so on.
+
 Unlike Sidman's `next_shock(t) = max(last_shock + SSI, last_response + RSI)`,
-there is no postponement logic. Each response acts on the currently-active
+there is no postponement logic. A response acts on the currently-active
 stimulus, not a future scheduled one.
 
 **Syntax.**
 
 ```
-Escape(SafeDuration=5-s)                          -- continuous shock, 5s safe period per response
+Escape(SafeDuration=5-s)                          -- continuous shock, 5s safe period
 Escape(SafeDuration=5-s, MaxShock=60-s)           -- with safety cutoff
 Escape(SafeDuration=500-ms)                       -- fine-grained timing
 ```
@@ -998,8 +1008,8 @@ Core).
 - Both must be strictly positive when present. Non-positive →
   `ESCAPE_NONPOSITIVE_PARAM`.
 - `MaxShock <= SafeDuration` triggers `ESCAPE_MAX_TOO_SHORT` (Warning):
-  the safety cutoff would trigger before a single response-initiated safe
-  period can elapse.
+  the stimulus could then never be on for longer than it is off, so the two
+  values may have been interchanged.
 - Duplicate keyword → `DUPLICATE_ESCAPE_PARAM`.
 
 **Stimulus annotation.** `@punisher` is the canonical annotation for the
@@ -1835,6 +1845,7 @@ This generalizes to `m × n` copies, yielding `⟦Repeat(m × n, S)⟧`. ∎
 - Reynolds, G. S. (1961). Behavioral contrast. *Journal of the Experimental Analysis of Behavior*, 4(1), 57-71. https://doi.org/10.1901/jeab.1961.4-57
 - Sidman, M. (1953). Two temporal parameters of the maintenance of avoidance behavior by the white rat. *Journal of Comparative and Physiological Psychology*, 46(4), 253-261. https://doi.org/10.1037/h0060730
 - Hineline, P. N. (1977). Negative reinforcement and avoidance. In W. K. Honig & J. E. R. Staddon (Eds.), *Handbook of operant behavior* (pp. 364-414). Prentice-Hall.
+- Keller, F. S. (1941). Light-aversion in the white rat. *The Psychological Record*, 4, 235-250. https://doi.org/10.1007/bf03393248
 - Dinsmoor, J. A. (1977). Escape, avoidance, punishment: Where do we stand? *Journal of the Experimental Analysis of Behavior*, 28(1), 83-95. https://doi.org/10.1901/jeab.1977.28-83
 - Dinsmoor, J. A., & Hughes, L. H. (1956). Training rats to press a bar to turn off shock. *Journal of Comparative and Physiological Psychology*, 49(3), 235-238. https://doi.org/10.1037/h0041968
 - de Waard, R. J., Galizio, M., & Baron, A. (1979). Chained schedules of avoidance: Reinforcement within and by avoidance situations. *Journal of the Experimental Analysis of Behavior*, 32(3), 399-407. https://doi.org/10.1901/jeab.1979.32-399

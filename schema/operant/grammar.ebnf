@@ -485,30 +485,33 @@ da_temporal_kw    ::= "CSUSInterval" | "ITI" | "ShockDuration" | "MaxShock"
 
 da_mode           ::= "fixed" | "response_terminated"
 
-; Free-operant escape (Dinsmoor, 1977; Dinsmoor & Hughes, 1956):
-;   A continuous aversive stimulus (e.g., shock) is presented. Each response
-;   terminates the stimulus for `SafeDuration`, after which the stimulus
-;   resumes. Unlike Sidman avoidance, the reset-delay logic does not apply —
+; Free-operant escape (Keller, 1941; Dinsmoor & Hughes, 1956):
+;   A continuous aversive stimulus (e.g., shock) is presented. A response while
+;   it is on terminates it for `SafeDuration`, after which the stimulus
+;   resumes; a response while it is off does not change that time. Unlike Sidman avoidance, the reset-delay logic does not apply —
 ;   the stimulus is always active in the absence of a recent response.
 ;   Unlike DiscrimAv(mode=response_terminated), there is no CS and no trial structure.
 ;
-; Operational semantics (in the absence of MaxShock):
-;     shock_on(t) = true   iff t - last_response_time > SafeDuration
-;                          (or no response has occurred yet)
-;     shock_on(t) = false  otherwise
+; Operational semantics:
+;     onset(1)   = start of the session
+;     offset(k)  = min(first response at or after onset(k),
+;                      onset(k) + MaxShock)          (without MaxShock: the response)
+;     onset(k+1) = offset(k) + SafeDuration
+;     shock_on(t) = true   iff onset(k) <= t < offset(k) for some k
 ;
 ; Optional MaxShock provides an IACUC-style safety cutoff on uninterrupted
-; shock exposure since the last response (or session start). When reached,
-; the session terminates (or the shock is forcibly removed) — the exact
-; behavior is a runtime-layer decision; the DSL declares only the parameter.
+; shock exposure, measured from each onset of the shock. When reached, the
+; shock goes off for SafeDuration, as after a response, and comes on again.
 ;
 ; References:
+;   Keller, F. S. (1941). Light-aversion in the white rat. The Psychological
+;     Record, 4, 235-250. https://doi.org/10.1007/bf03393248
 ;   Dinsmoor, J. A. (1977). Escape, avoidance, punishment: Where do we stand?
 ;     Journal of the Experimental Analysis of Behavior, 28(1), 83-95.
 ;     https://doi.org/10.1901/jeab.1977.28-83
 ;   Dinsmoor, J. A., & Hughes, L. H. (1956). Training rats to press a bar to
 ;     turn off shock. Journal of Comparative and Physiological Psychology,
-;     49(3), 235-238. https://doi.org/10.1037/h0047811
+;     49(3), 235-238. https://doi.org/10.1037/h0041968
 ;   Hineline, P. N. (1977). Negative reinforcement and avoidance. In
 ;     W. K. Honig & J. E. R. Staddon (Eds.), Handbook of operant behavior
 ;     (pp. 364-414). Prentice-Hall.
@@ -526,9 +529,8 @@ escape_kw         ::= "SafeDuration"
 ;   ESCAPE_NONPOSITIVE_PARAM     : SafeDuration <= 0 or MaxShock <= 0 → Error
 ;   DUPLICATE_ESCAPE_PARAM       : same keyword specified twice → Error
 ;   ESCAPE_MAX_TOO_SHORT         : MaxShock <= SafeDuration → Warning
-;     Rationale: if MaxShock does not exceed SafeDuration, the cutoff
-;     triggers before a single SafeDuration window can elapse, making
-;     the free-operant structure degenerate.
+;     Rationale: the stimulus could then never be on for longer than it
+;     is off, so the two values may have been interchanged.
 
 ; === Comments (line-level, not in BNF productions) ===
 ;
@@ -1648,9 +1650,8 @@ schedule_expr_list  ::= annotated_schedule ("," annotated_schedule)*
 ;      how to handle fully-unresponsive sessions.
 ; 101. Escape primitive: MaxShock <= SafeDuration → Linter WARNING
 ;      (ESCAPE_MAX_TOO_SHORT). Not a SemanticError.
-;      Rationale: If MaxShock does not exceed SafeDuration, the safety
-;      cutoff triggers before a single response-initiated safe period can
-;      elapse, making the free-operant structure degenerate.
+;      Rationale: the stimulus could then never be on for longer than it
+;      is off, so the two values may have been interchanged.
 ;      Comparison is performed after normalization to seconds. A parser
 ;      seeing `SafeDuration=5min, MaxShock=200s` must compare 300s vs 200s
 ;      (MaxShock < SafeDuration → WARNING). Unit normalization uses the

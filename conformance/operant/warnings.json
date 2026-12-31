@@ -220,7 +220,7 @@
   },
   {
     "id": "warn_escape_max_equals_safe",
-    "description": "Escape MaxShock=5s == SafeDuration=5s — safety cutoff triggers exactly when a response-initiated safe period would end; degenerate free-operant structure",
+    "description": "Escape MaxShock=5s == SafeDuration=5s — the stimulus is never on for longer than it is off",
     "input": "Escape(SafeDuration=5s, MaxShock=5s)",
     "warnings": ["ESCAPE_MAX_TOO_SHORT"],
     "expected": {
@@ -239,7 +239,7 @@
   },
   {
     "id": "warn_escape_max_less_than_safe",
-    "description": "Escape MaxShock=3s < SafeDuration=5s — cutoff triggers before any safe period can complete; degenerate",
+    "description": "Escape MaxShock=3s < SafeDuration=5s — the stimulus is never on for longer than it is off",
     "input": "Escape(SafeDuration=5s, MaxShock=3s)",
     "warnings": ["ESCAPE_MAX_TOO_SHORT"],
     "expected": {
