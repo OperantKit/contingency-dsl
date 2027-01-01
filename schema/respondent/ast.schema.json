@@ -28,7 +28,7 @@
 
     "StimulusRef": {
       "description": "Reference to a CS or US. Either a let-bound identifier or a string label (e.g. \"tone\", \"shock\").",
-      "oneOf": [
+      "anyOf": [
         { "type": "string", "pattern": "^[a-z_][a-zA-Z0-9_]*$" },
         { "type": "string" }
       ]
