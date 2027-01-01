@@ -54,11 +54,12 @@ The `<ident_upper>` form is disjoint from Tier A primitive names: an extension p
                             | "Simultaneous"
                             | "Backward"
 <pair_args>               ::= <pair_positional> ("," <pair_kw>)*
-<pair_positional>         ::= <cs_ref> "," <us_ref>
-                            | <us_ref> "," <cs_ref>     -- Backward only
+<pair_positional>         ::= <cs_expr> "," <us_ref>
+                            | <us_ref> "," <cs_expr>    -- Backward only
 <pair_kw>                 ::= "isi" "=" <value>
                             | "cs_duration" "=" <value>
                             | "trace_interval" "=" <value>
+<cs_expr>                 ::= <cs_ref> | <compound_expr>
 <cs_ref>                  ::= <ident> | <string_literal>
 <us_ref>                  ::= <ident> | <string_literal>
 ```
@@ -69,14 +70,16 @@ The four `Pair.*` modes correspond to R1–R4 in `primitives.md`:
 - `Pair.Simultaneous(cs, us)` — CS onset = US onset.
 - `Pair.Backward(us, cs, isi)` — US onset → US offset → CS onset. The US reference appears first, matching the temporal order in the canonical procedure.
 
+`<cs_expr>` is the CS of a primitive that presents one CS per trial: the `Pair.*` modes here, and `Extinction` and `CSOnly` in §2.2. It is a stimulus reference or a `Compound` (§2.4), whose elements together are that one CS. The elements of a `<cs_list>` are `<cs_ref>`, so a `Compound` does not nest. `TrulyRandom`, `ExplicitlyUnpaired`, and `Differential` take `<cs_ref>`.
+
 Per-mode keyword-argument legality (e.g., `trace_interval` is valid only for `ForwardTrace`) is enforced semantically in Phase 2 (`foundations/grammar.md §4`), not syntactically at the grammar level.
 
 ### 2.2 Elementary Single-Stimulus Primitives (R5–R7)
 
 ```bnf
-<extinction_expr>         ::= "Extinction" "(" <cs_ref> ")"
-<cs_only_expr>            ::= "CSOnly" "(" <cs_ref> "," "trials" "=" <number> ")"
-                            | "CSOnly" "(" <cs_ref> "," <number> ")"
+<extinction_expr>         ::= "Extinction" "(" <cs_expr> ")"
+<cs_only_expr>            ::= "CSOnly" "(" <cs_expr> "," "trials" "=" <number> ")"
+                            | "CSOnly" "(" <cs_expr> "," <number> ")"
 <us_only_expr>            ::= "USOnly" "(" <us_ref> "," "trials" "=" <number> ")"
                             | "USOnly" "(" <us_ref> "," <number> ")"
 ```
@@ -186,7 +189,7 @@ The respondent grammar preserves the computational properties of the Foundations
 
 **Proposition (Non-TC).** The respondent layer is not Turing-complete. Each Tier A primitive specifies a finite, declarative procedure whose parameters are literal values determined at parse time; no primitive admits runtime iteration, recursion, or state-dependent branching at the grammar level. The Respondent extension point (§4) may consume runtime state in its semantic evaluation, but the extension mechanism itself does not add TC power to the respondent grammar.
 
-**Proposition (LL(2)-compatible).** The respondent grammar introduces no new LL(2) decision points beyond those already analyzed in `foundations/ll2-proof.md`. Every `<respondent_expr>` alternative is distinguishable by its first token (LL(1)): `Pair`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential`, or an `<ident_upper>` not matching any of the above (extension).
+**Proposition (LL(2)-compatible).** The respondent grammar introduces no new LL(2) decision points beyond those already analyzed in `foundations/ll2-proof.md`. Every `<respondent_expr>` alternative is distinguishable by its first token (LL(1)): `Pair`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential`, or an `<ident_upper>` not matching any of the above (extension). The two alternatives of `<cs_expr>` are also LL(1): a `Compound` begins with the reserved word `Compound`, which is never an `<ident>`, and a `<cs_ref>` begins with an `<ident>` or a string literal.
 
 These three properties are preconditions for the Composed layer, which combines respondent and operant expressions: if either constituent were TC, the composed layer would inherit TC, violating design-philosophy §2 (Foundations + Operant + Respondent + Composed remain non-TC).
 
@@ -217,6 +220,12 @@ Compound([tone, light])                           -- defaults to mode=Simultaneo
 Compound([tone, light], mode=Simultaneous)        -- explicit
 Serial([light, tone], isi=3-s)
 ITI(exponential, mean=60-s)
+
+-- Compound CS in a pairing, in extinction, and presented alone
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Pair.Backward(shock, Compound([tone, light]), isi=2-s)
+Extinction(Compound([tone, light]))
+CSOnly(Compound([tone, light]), trials=8)
 
 -- Differential conditioning
 Differential(tone_plus, tone_minus, shock)        -- full form

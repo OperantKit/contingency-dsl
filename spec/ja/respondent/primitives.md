@@ -21,7 +21,7 @@
 **操作的定義.** CS onset が生じる。`isi - cs_duration` の遅延 (もしくは重複区間) の後、CS が存在したまま US が始まる。両者は同時に終了するか、CS が US offset の直前に終了する。前方遅延条件づけは標準的なパヴロフ型配置である: CS と US は **時間的に重なり**、CS onset が US onset に先行する。
 
 **パラメータ意味論.**
-- `cs` — 条件刺激の識別子または文字列ラベル。
+- `cs` — 条件刺激の識別子または文字列ラベル。CS が 2 つ以上の要素からなるときは `Compound` の式 (R11)。その場合、`isi` と `cs_duration` は合成 CS 全体に適用される。
 - `us` — 無条件刺激の識別子または文字列ラベル。
 - `isi` — CS onset から US onset までの刺激間時隔。
 - `cs_duration` — CS の全持続。`cs_duration > isi` のとき CS と US は重なる。`cs_duration = isi` のとき CS offset = US onset (trace interval = 0 のトレース条件づけとの境界)。
@@ -42,7 +42,8 @@ Pair.ForwardDelay(tone, shock, isi=10-s, cs_duration=15-s)
 **操作的定義.** CS onset と offset が US onset に先行し、CS offset と US onset の間に持続 `trace_interval` の **トレース・ギャップ** があり、その間はどちらの刺激も存在しない。被験体は CR 獲得のためにトレース・ギャップを架橋せねばならない。
 
 **パラメータ意味論.**
-- `cs`, `us` — CS と US のラベル。
+- `cs` — CS ラベル、または `Compound` の式 (R11)。
+- `us` — US のラベル。
 - `trace_interval` — CS offset から US onset までの空区間の持続。
 
 **例.**
@@ -63,7 +64,8 @@ Pair.ForwardTrace(tone, food, trace_interval=5-s)
 **操作的定義.** CS onset が US onset と一致する (`isi = 0`)。CS と US は同時に、しばしば同一持続で呈示される。
 
 **パラメータ意味論.**
-- `cs`, `us` — CS と US のラベル。
+- `cs` — CS ラベル、または `Compound` の式 (R11)。
+- `us` — US のラベル。
 
 **例.**
 ```
@@ -81,7 +83,8 @@ Pair.Simultaneous(light, airpuff)
 **操作的定義.** US onset が CS onset に先行する。標準手続きでは、US offset が CS onset の前に置かれ、`isi` で分離される。時間順に合わせるため、引数リストでは US 参照が最初に現れる。
 
 **パラメータ意味論.**
-- `us`, `cs` — US と CS のラベル (時間順に従い US が先)。
+- `us` — US のラベル (時間順に従い先に置く)。
+- `cs` — CS ラベル、または `Compound` の式 (R11)。
 - `isi` — US offset から CS onset までの持続。
 
 **例.**
@@ -100,7 +103,7 @@ Pair.Backward(shock, tone, isi=2-s)
 **操作的定義.** 獲得履歴 (典型的には `Pair.ForwardDelay` またはこれに類する) の後、CS は US なしで単独で呈示され、CR が減衰する。消去は元の連合を消去しない。それは文脈に感受性な抑制的連合を加える (Bouton, 2004)。
 
 **パラメータ意味論.**
-- `cs` — CS ラベル。先行訓練履歴は囲う `PhaseSequence` から継承される。フェーズ文脈外の裸の `Extinction(cs)` は、プログラムがデフォルトを定義しない限り意味的に不正である。
+- `cs` — CS ラベル、または `Compound` の式 (R11)。先行訓練履歴は囲う `PhaseSequence` から継承される。フェーズ文脈外の裸の `Extinction(cs)` は、プログラムがデフォルトを定義しない限り意味的に不正である。
 
 **例.**
 ```
@@ -121,7 +124,7 @@ Phase(name="extinction", schedule=Extinction(tone))
 **操作的定義.** CS は単独で `trials` 回呈示される。R5 と異なり、`CSOnly` はフェーズ非依存であり先行獲得を前提としない。ベースライン曝露 (例: 潜在抑制手続きの前曝露フェーズ) やテスト・プローブに適する。
 
 **パラメータ意味論.**
-- `cs` — CS ラベル。
+- `cs` — CS ラベル、または `Compound` の式 (R11)。
 - `trials` — CS 単独呈示回数。
 
 **例.**
@@ -223,18 +226,24 @@ ExplicitlyUnpaired(tone, shock, min_separation=30-s)
 **操作的定義.** 複数の CS が同時に呈示される。デフォルト `Simultaneous` モードでは、`cs_list` 中のすべての CS が onset と offset を共有する。他モードは拡張であり、Tier A では定義されない。
 
 **パラメータ意味論.**
-- `cs_list` — 2 つ以上の CS ラベル。
+- `cs_list` — 2 つ以上の CS ラベル。要素はラベルであり、別の `Compound` ではない。
 - `mode` — onset 協調モード。デフォルトは `Simultaneous`。他モードはレスポンデント拡張ポイントに属する。
 
 **例.**
 ```
 Compound([tone, light])                          -- デフォルトは mode=Simultaneous
 Compound([tone, light], mode=Simultaneous)       -- 明示
+
+-- 他のプリミティブの CS として
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Extinction(Compound([tone, light]))
 ```
+
+**CS としての使用.** `Compound` は R1〜R6 (`Pair.*`、`Extinction`、`CSOnly`) の `cs` に置ける。その要素は全体で、各試行の 1 つの CS をなす。R9 (`TrulyRandom`)、R10 (`ExplicitlyUnpaired`)、R14 (`Differential`) は CS ラベルだけを取る。
 
 **一次引用.** Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64–99). Appleton-Century-Crofts.
 
-**関連プリミティブ.** US との対提示 (囲うフェーズレベル注釈を介す、あるいは合成 CS を許容する `Pair.*` 構成に埋め込む) は、ブロッキング、影かけ、関連 Tier B 手続きの基盤を成す。
+**関連プリミティブ.** 合成 CS と US の対提示 (`Pair.*` プリミティブの `cs` に置く、あるいは囲うフェーズレベル注釈を介す) は、ブロッキング、影かけ、関連 Tier B 手続きの基盤を成す。
 
 **オペラント `Compound` との名称衝突.** オペラント層 AST (`schema/operant/ast.schema.json#/$defs/Compound`) は同じ識別子 `Compound` をスケジュール結合子 (`Conc`, `Chain`, `Tand`, `Mult`, `Mix`, `Alt`, `Conj`) として用いる。両者は `"type": "Compound"` にシリアライズされるため、AST 判別子のみでは層の帰属を決定できない。両層を受け入れる消費側は payload 形状で分岐する必要がある: `{"combinator", "components"}` はオペラント Compound、`{"cs_list"}` はこのレスポンデント Compound を示す。この規則は各スキーマの `$comment` にも反映されている。
 
@@ -300,7 +309,7 @@ Differential(tone_plus, tone_minus)          -- 短形式; US は @us 注釈か�
 - Pavlov, I. P. (1927). *Conditioned reflexes*. Oxford University Press.
 - Mackintosh, N. J. (1974). *The psychology of animal learning*. Academic Press.
 
-**関連プリミティブ.** Tier A の根拠: R1 (`Pair.ForwardDelay`) と R6 (`CSOnly`) の合成として対比的意図を符号化することは、`cs_positive` と `cs_negative` が結合的に変えられているという実験者意図シグナルを失う。JEAB および関連誌は分化条件づけを一般的な手続きとして用いる。これを Tier A に昇格することで、拡張パッケージ設計における境界的ケースを避ける。feature-positive / feature-negative 変種および条件性抑制手続き (Rescorla, 1969) は Tier B に留まる。
+**関連プリミティブ.** Tier A の根拠: R1 (`Pair.ForwardDelay`) と R6 (`CSOnly`) の合成として対比的意図を符号化することは、`cs_positive` と `cs_negative` が結合的に変えられているという実験者意図シグナルを失う。JEAB および関連誌は分化条件づけを一般的な手続きとして用いる。これを Tier A に昇格することで、拡張パッケージ設計における境界的ケースを避ける。feature-positive / feature-negative 変種および条件性抑制手続き (Rescorla, 1969) は Tier B に留まる。このため `cs_positive` と `cs_negative` は CS ラベルであり、`Compound` の式ではない: `A+` / `AX−` のように、要素とそれを含む合成 CS を対比する配置は feature-negative である。
 
 ---
 

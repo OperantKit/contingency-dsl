@@ -21,7 +21,7 @@ Each primitive specifies:
 **Operational definition.** CS onset occurs; after a delay of `isi - cs_duration` (or some overlap interval), the US begins while the CS is still present; both may terminate together or the CS may terminate shortly before the US offset. Forward delay conditioning is the canonical Pavlovian arrangement: the CS and US **temporally overlap**, with CS onset preceding US onset.
 
 **Parameter semantics.**
-- `cs` — identifier or string label for the conditional stimulus.
+- `cs` — identifier or string label for the conditional stimulus, or a `Compound` expression (R11) when the CS has more than one element. `isi` and `cs_duration` then apply to the compound as a whole.
 - `us` — identifier or string label for the unconditional stimulus.
 - `isi` — the interstimulus interval from CS onset to US onset.
 - `cs_duration` — the total CS duration. When `cs_duration > isi`, CS and US overlap; when `cs_duration = isi`, CS offset = US onset (boundary with trace conditioning at zero trace).
@@ -42,7 +42,8 @@ Pair.ForwardDelay(tone, shock, isi=10-s, cs_duration=15-s)
 **Operational definition.** CS onset and offset precede US onset, with a **trace gap** of duration `trace_interval` between CS offset and US onset during which neither stimulus is present. The subject must bridge the trace gap for CR acquisition.
 
 **Parameter semantics.**
-- `cs`, `us` — CS and US labels.
+- `cs` — CS label or `Compound` expression (R11).
+- `us` — US label.
 - `trace_interval` — duration of the empty interval from CS offset to US onset.
 
 **Example.**
@@ -63,7 +64,8 @@ Pair.ForwardTrace(tone, food, trace_interval=5-s)
 **Operational definition.** CS onset coincides with US onset (`isi = 0`). CS and US are presented simultaneously, often for equal durations.
 
 **Parameter semantics.**
-- `cs`, `us` — CS and US labels.
+- `cs` — CS label or `Compound` expression (R11).
+- `us` — US label.
 
 **Example.**
 ```
@@ -81,7 +83,8 @@ Pair.Simultaneous(light, airpuff)
 **Operational definition.** US onset precedes CS onset. The canonical procedure places US offset before CS onset, separated by `isi`. The US reference appears first in the argument list to match the temporal order.
 
 **Parameter semantics.**
-- `us`, `cs` — US and CS labels (US first, following temporal order).
+- `us` — US label (first, following temporal order).
+- `cs` — CS label or `Compound` expression (R11).
 - `isi` — duration from US offset to CS onset.
 
 **Example.**
@@ -100,7 +103,7 @@ Pair.Backward(shock, tone, isi=2-s)
 **Operational definition.** After an acquisition history (typically `Pair.ForwardDelay` or similar), CS is presented alone — without the US — until CR decrements. Extinction does not erase the original association; it adds an inhibitory association that is context-sensitive (Bouton, 2004).
 
 **Parameter semantics.**
-- `cs` — CS label. The prior training history is inherited from the enclosing `PhaseSequence`; bare `Extinction(cs)` outside a phase context is semantically ill-formed unless the program defines a default.
+- `cs` — CS label or `Compound` expression (R11). The prior training history is inherited from the enclosing `PhaseSequence`; bare `Extinction(cs)` outside a phase context is semantically ill-formed unless the program defines a default.
 
 **Example.**
 ```
@@ -121,7 +124,7 @@ Phase(name="extinction", schedule=Extinction(tone))
 **Operational definition.** CS is presented alone for `trials` presentations. Unlike R5, `CSOnly` is phase-independent and does not presuppose prior acquisition; it is suitable for baseline exposure (e.g., the pre-exposure phase of latent-inhibition procedures) as well as for test probes.
 
 **Parameter semantics.**
-- `cs` — CS label.
+- `cs` — CS label or `Compound` expression (R11).
 - `trials` — number of CS-alone presentations.
 
 **Example.**
@@ -223,18 +226,24 @@ ExplicitlyUnpaired(tone, shock, min_separation=30-s)
 **Operational definition.** Multiple CSs are presented together. In the default `Simultaneous` mode, all CSs in `cs_list` share onset and offset; other modes are extensions and are not defined at Tier A.
 
 **Parameter semantics.**
-- `cs_list` — two or more CS labels.
+- `cs_list` — two or more CS labels. An element is a label, not another `Compound`.
 - `mode` — onset-coordination mode; defaults to `Simultaneous`. Other modes live in the Respondent extension point.
 
 **Example.**
 ```
 Compound([tone, light])                          -- defaults to mode=Simultaneous
 Compound([tone, light], mode=Simultaneous)       -- explicit
+
+-- as the CS of another primitive
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Extinction(Compound([tone, light]))
 ```
+
+**Use as a CS.** A `Compound` may stand as the `cs` of R1–R6 (`Pair.*`, `Extinction`, `CSOnly`), where its elements together are the one CS of each trial. R9 (`TrulyRandom`), R10 (`ExplicitlyUnpaired`), and R14 (`Differential`) take CS labels only.
 
 **Primary citation.** Rescorla, R. A., & Wagner, A. R. (1972). A theory of Pavlovian conditioning: Variations in the effectiveness of reinforcement and nonreinforcement. In A. H. Black & W. F. Prokasy (Eds.), *Classical conditioning II: Current research and theory* (pp. 64–99). Appleton-Century-Crofts.
 
-**Related primitives.** Paired with a US (via an enclosing phase-level annotation or by embedding in a `Pair.*` construction that admits compound CSs) forms the basis of blocking, overshadowing, and related Tier B procedures.
+**Related primitives.** Pairing a compound with a US, either as the `cs` of a `Pair.*` primitive or through an enclosing phase-level annotation, forms the basis of blocking, overshadowing, and related Tier B procedures.
 
 **Name collision with operant `Compound`.** The operant-layer AST (`schema/operant/ast.schema.json#/$defs/Compound`) uses the same identifier `Compound` for schedule combinators (`Conc`, `Chain`, `Tand`, `Mult`, `Mix`, `Alt`, `Conj`). Both serialize to `"type": "Compound"`, so the AST discriminator alone is not sufficient to decide layer membership. Consumers that accept both layers must dispatch on payload shape: `{"combinator", "components"}` denotes the operant Compound; `{"cs_list"}` denotes this respondent Compound. This rule is mirrored in each schema's `$comment`.
 
@@ -300,7 +309,7 @@ Differential(tone_plus, tone_minus)          -- short form; US from @us annotati
 - Pavlov, I. P. (1927). *Conditioned reflexes*. Oxford University Press.
 - Mackintosh, N. J. (1974). *The psychology of animal learning*. Academic Press.
 
-**Related primitives.** Rationale for Tier A: encoding the contrastive intent as a composition of R1 (`Pair.ForwardDelay`) plus R6 (`CSOnly`) loses the experimenter-intent signal that `cs_positive` and `cs_negative` are jointly varied. JEAB and related journals use differential conditioning as a common procedure; promoting it to Tier A avoids boundary-edge cases in extension-package design. The feature-positive / feature-negative variants and conditioned-inhibition procedures (Rescorla, 1969) remain in Tier B.
+**Related primitives.** Rationale for Tier A: encoding the contrastive intent as a composition of R1 (`Pair.ForwardDelay`) plus R6 (`CSOnly`) loses the experimenter-intent signal that `cs_positive` and `cs_negative` are jointly varied. JEAB and related journals use differential conditioning as a common procedure; promoting it to Tier A avoids boundary-edge cases in extension-package design. The feature-positive / feature-negative variants and conditioned-inhibition procedures (Rescorla, 1969) remain in Tier B. For this reason `cs_positive` and `cs_negative` are CS labels, not `Compound` expressions: contrasting an element with a compound that contains it, as in `A+` / `AX−`, is a feature-negative arrangement.
 
 ---
 

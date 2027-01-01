@@ -34,6 +34,14 @@
       ]
     },
 
+    "CSExpr": {
+      "description": "The CS of a primitive that presents one CS per trial (Pair.*, Extinction, CSOnly): a stimulus reference, or a Compound (R11) whose elements together are that CS. The elements of a Compound are stimulus references, so a Compound does not nest.",
+      "oneOf": [
+        { "$ref": "#/$defs/StimulusRef" },
+        { "$ref": "#/$defs/Compound" }
+      ]
+    },
+
     "Duration": {
       "description": "Time-valued quantity with an explicit unit. Mirrors schema/foundations/types.schema.json#/$defs/Duration.",
       "type": "object",
@@ -57,7 +65,7 @@
       "description": "R1. CS onset precedes US onset; CS continues through US onset (temporal overlap). Pavlov (1927).",
       "properties": {
         "type": { "const": "PairForwardDelay" },
-        "cs": { "$ref": "#/$defs/StimulusRef" },
+        "cs": { "$ref": "#/$defs/CSExpr" },
         "us": { "$ref": "#/$defs/StimulusRef" },
         "isi": { "$ref": "#/$defs/Duration" },
         "cs_duration": { "$ref": "#/$defs/Duration" }
@@ -71,7 +79,7 @@
       "description": "R2. CS offset precedes US onset; a trace gap separates them. Ellison (1964).",
       "properties": {
         "type": { "const": "PairForwardTrace" },
-        "cs": { "$ref": "#/$defs/StimulusRef" },
+        "cs": { "$ref": "#/$defs/CSExpr" },
         "us": { "$ref": "#/$defs/StimulusRef" },
         "trace_interval": { "$ref": "#/$defs/Duration" },
         "cs_duration": { "$ref": "#/$defs/Duration" }
@@ -85,7 +93,7 @@
       "description": "R3. CS onset equals US onset. Rescorla (1980).",
       "properties": {
         "type": { "const": "PairSimultaneous" },
-        "cs": { "$ref": "#/$defs/StimulusRef" },
+        "cs": { "$ref": "#/$defs/CSExpr" },
         "us": { "$ref": "#/$defs/StimulusRef" }
       },
       "required": ["type", "cs", "us"],
@@ -98,7 +106,7 @@
       "properties": {
         "type": { "const": "PairBackward" },
         "us": { "$ref": "#/$defs/StimulusRef" },
-        "cs": { "$ref": "#/$defs/StimulusRef" },
+        "cs": { "$ref": "#/$defs/CSExpr" },
         "isi": { "$ref": "#/$defs/Duration" }
       },
       "required": ["type", "us", "cs", "isi"],
@@ -110,7 +118,7 @@
       "description": "R5. CS-alone presentations after an acquisition history. Pavlov (1927); Bouton (2004). The prior history is a property of the enclosing PhaseSequence; a bare Extinction outside a phase context is a Phase 2 semantic error unless the program assigns a default history.",
       "properties": {
         "type": { "const": "Extinction" },
-        "cs": { "$ref": "#/$defs/StimulusRef" }
+        "cs": { "$ref": "#/$defs/CSExpr" }
       },
       "required": ["type", "cs"],
       "additionalProperties": false
@@ -121,7 +129,7 @@
       "description": "R6. CS presentations without US. Phase-independent (no prior acquisition required). Lubow & Moore (1959).",
       "properties": {
         "type": { "const": "CSOnly" },
-        "cs": { "$ref": "#/$defs/StimulusRef" },
+        "cs": { "$ref": "#/$defs/CSExpr" },
         "trials": { "type": "integer", "minimum": 1 }
       },
       "required": ["type", "cs", "trials"],
