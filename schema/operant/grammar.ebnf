@@ -879,7 +879,7 @@ placeholder       ::= "{" ident "}"
 ; the enclosing production is progressive_body or phase_decl generated from a
 ; progressive expansion (§75).
 
-interleave_decl ::= "interleave" phase_name [ "no_trailing" ]
+interleave_decl ::= "interleave" phase_name ( "no_trailing" )?
                                 ; Inserts a clone of the named phase between every
                                 ; pair of generated phases (gap block). The named phase
                                 ; becomes a "template" — it does NOT appear standalone
