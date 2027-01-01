@@ -146,6 +146,15 @@ let treatment = <expr_2>
 **エラー報告要件 (MUST):**
 - エラーコード、位置 (行および列)、エラー分類 (`LexError`, `ParseError`, `SemanticError`) を含む、少なくとも 1 件のエラーを報告する。
 - エラーコードは、パラダイム固有のエラーレジストリ (`conformance/foundations/errors.json`、`conformance/operant/errors.json`、`conformance/respondent/errors.json`) で定義されたコードのいずれかに一致しなければならない。
+- エラー分類は、その入力について適合テストが示す分類でなければならない。各分類の意味は次のとおり。
+
+| 分類 | 場合 |
+|---|---|
+| `LexError` | 文字の並びがトークンにならない。 |
+| `ParseError` | 式として読めない。トークンが足りない・余っている、複合スケジュールの成分が 1 つしか無い、存在しない引数名を書いている。 |
+| `SemanticError` | 読めるが、値が範囲の外にある、引数が重複している、ほかの引数はあるのに必須の引数が無い、時間の単位が無い・付けられない所に付いている、名前の指す先が無い。 |
+
+  境界の例は適合テストが決める。`Lag -1` と `RD = -1s` は `SemanticError`、`FR -1` は `ParseError` とする。`MTS()` は `SemanticError`、`DiscriminatedAvoidance()` は `ParseError` とする。
 
 **複数エラーの回復 (SHOULD):**
 - 構文解析器は **panic-mode recovery**(Aho et al., 2006, §4.8.2) を実装することが推奨される。エラー検出時、同期トークンに到達するまで入力トークンを読み捨て、その後解析を再開する。

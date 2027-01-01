@@ -578,25 +578,25 @@
     "id": "error_extension_schedule_without_parentheses",
     "description": "A module member is always written with parentheses",
     "input": "import M\nM.Go",
-    "error": "ParseError"
+    "error": {"type": "ParseError"}
   },
   {
     "id": "error_import_after_schedule",
     "description": "Imports come first",
     "input": "FI 15-min\nimport M",
-    "error": "ParseError"
+    "error": {"type": "ParseError"}
   },
   {
     "id": "error_import_after_annotation",
     "description": "Imports come before annotations",
     "input": "@species(\"rat\")\nimport M\nFI 15-min",
-    "error": "ParseError"
+    "error": {"type": "ParseError"}
   },
   {
     "id": "error_only_import",
     "description": "An import alone is not a program",
     "input": "import M\n",
-    "error": "ParseError"
+    "error": {"type": "ParseError"}
   },
   {
     "id": "error_import_category_name",

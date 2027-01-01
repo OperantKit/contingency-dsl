@@ -145,7 +145,7 @@
     "id": "shaping_missing_target_error",
     "description": "§83: target is required. Omission raises MISSING_SHAPING_TARGET.",
     "input": "shaping KeyPeckShaping:\n  method = artful\n  approximations = [\"orient\", \"peck\"]",
-    "expected_error": "MISSING_SHAPING_TARGET",
+    "expected_error": {"type": "SemanticError", "code": "MISSING_SHAPING_TARGET"},
     "expected_phase": "semantic"
   },
 
@@ -153,7 +153,7 @@
     "id": "shaping_unknown_method_error",
     "description": "§84: method must be artful | percentile | staged. Unknown value raises UNKNOWN_SHAPING_METHOD.",
     "input": "shaping KeyPeckShaping:\n  target = \"KeyPeck\"\n  method = implicit",
-    "expected_error": "UNKNOWN_SHAPING_METHOD",
+    "expected_error": {"type": "SemanticError", "code": "UNKNOWN_SHAPING_METHOD"},
     "expected_phase": "semantic"
   },
 
@@ -161,7 +161,7 @@
     "id": "shaping_percentile_missing_dimension_error",
     "description": "§85: method=percentile requires dimension. Missing dimension raises INCOMPLETE_PERCENTILE_SHAPING.",
     "input": "shaping LeverForceShaping:\n  target = \"LeverPress\"\n  method = percentile\n  percentile_rank = 50\n  stable(visual)",
-    "expected_error": "INCOMPLETE_PERCENTILE_SHAPING",
+    "expected_error": {"type": "SemanticError", "code": "INCOMPLETE_PERCENTILE_SHAPING"},
     "expected_phase": "semantic"
   },
 
@@ -169,7 +169,7 @@
     "id": "shaping_percentile_missing_rank_error",
     "description": "§85: method=percentile requires percentile_rank. Missing rank raises INCOMPLETE_PERCENTILE_SHAPING.",
     "input": "shaping LeverForceShaping:\n  target = \"LeverPress\"\n  method = percentile\n  dimension = force\n  stable(visual)",
-    "expected_error": "INCOMPLETE_PERCENTILE_SHAPING",
+    "expected_error": {"type": "SemanticError", "code": "INCOMPLETE_PERCENTILE_SHAPING"},
     "expected_phase": "semantic"
   },
 
@@ -177,7 +177,7 @@
     "id": "shaping_staged_missing_stages_error",
     "description": "§86: method=staged requires stages list. Missing stages raises INCOMPLETE_STAGED_SHAPING.",
     "input": "shaping LeverPressShaping:\n  target = \"LeverPress\"\n  method = staged\n  sessions >= 3",
-    "expected_error": "INCOMPLETE_STAGED_SHAPING",
+    "expected_error": {"type": "SemanticError", "code": "INCOMPLETE_STAGED_SHAPING"},
     "expected_phase": "semantic"
   },
 
@@ -185,7 +185,7 @@
     "id": "shaping_staged_insufficient_stages_error",
     "description": "§93: stages must contain at least 2 elements. Single stage raises SHAPING_INSUFFICIENT_STAGES.",
     "input": "shaping LeverPressShaping:\n  target = \"LeverPress\"\n  method = staged\n  stages = [CRF]\n  sessions >= 3",
-    "expected_error": "SHAPING_INSUFFICIENT_STAGES",
+    "expected_error": {"type": "SemanticError", "code": "SHAPING_INSUFFICIENT_STAGES"},
     "expected_phase": "semantic"
   },
 
@@ -193,7 +193,7 @@
     "id": "shaping_percentile_invalid_rank_error",
     "description": "§88: percentile_rank must be in [0, 100]. Out of range raises PCTL_INVALID_RANK (reused from operant/stateful §P1).",
     "input": "shaping LeverForceShaping:\n  target = \"LeverPress\"\n  method = percentile\n  dimension = force\n  percentile_rank = 150\n  stable(visual)",
-    "expected_error": "PCTL_INVALID_RANK",
+    "expected_error": {"type": "SemanticError", "code": "PCTL_INVALID_RANK"},
     "expected_phase": "semantic"
   },
 
@@ -201,7 +201,7 @@
     "id": "shaping_meta_method_mismatch_error",
     "description": "§91: method=artful forbids dimension / percentile_* / stages. Declaring them raises SHAPING_META_METHOD_MISMATCH.",
     "input": "shaping KeyPeckShaping:\n  target = \"KeyPeck\"\n  method = artful\n  dimension = force",
-    "expected_error": "SHAPING_META_METHOD_MISMATCH",
+    "expected_error": {"type": "SemanticError", "code": "SHAPING_META_METHOD_MISMATCH"},
     "expected_phase": "semantic"
   },
 
@@ -209,7 +209,7 @@
     "id": "shaping_duplicate_meta_error",
     "description": "§90: each shaping_meta may appear at most once. Duplicate target raises DUPLICATE_SHAPING_META.",
     "input": "shaping KeyPeckShaping:\n  target = \"KeyPeck\"\n  target = \"LeverPress\"",
-    "expected_error": "DUPLICATE_SHAPING_META",
+    "expected_error": {"type": "SemanticError", "code": "DUPLICATE_SHAPING_META"},
     "expected_phase": "semantic"
   }
 ]

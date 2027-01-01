@@ -352,7 +352,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 |---|---|---|---|---|
 | `MTS_INVALID_COMPARISONS` | SemanticError | `operant/trial-based/errors.json` | `mts_error_comparisons_less_than_2`, `mts_error_comparisons_zero`, `mts_error_comparisons_negative`, `mts_error_comparisons_fractional` | ✅ 4 cases |
 | `MTS_COMPARISONS_TIME_UNIT` | SemanticError | `operant/trial-based/errors.json` | `mts_error_comparisons_time_unit` | ✅ |
-| `MTS_MISSING_PARAM` | SemanticError | `operant/trial-based/errors.json` | `mts_error_missing_consequence`, `mts_error_missing_iti`, `mts_error_missing_comparisons` | ✅ 3 cases |
+| `MTS_MISSING_PARAM` | SemanticError | `operant/trial-based/errors.json` | `mts_error_missing_consequence`, `mts_error_missing_iti`, `mts_error_missing_comparisons`, `mts_error_no_args` | ✅ 4 cases |
 | `MTS_NONPOSITIVE_ITI` | SemanticError | `operant/trial-based/errors.json` | `mts_error_iti_zero`, `mts_error_iti_negative` | ✅ 2 cases |
 | `MTS_ITI_TIME_UNIT_REQUIRED` | SemanticError | `operant/trial-based/errors.json` | `mts_error_iti_no_time_unit` | ✅ |
 | `MTS_INVALID_TYPE` | SemanticError | `operant/trial-based/errors.json` | `mts_error_invalid_type` | ✅ |

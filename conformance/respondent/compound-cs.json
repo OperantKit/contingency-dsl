@@ -142,8 +142,7 @@
     "description": "The elements of a Compound are stimulus references; a Compound does not nest.",
     "input": "Extinction(Compound(cs_list=[Compound(cs_list=[tone, light]), clicker]))",
     "error": {
-      "type": "ParseError",
-      "code": "PARSE_ERROR"
+      "type": "ParseError"
     }
   },
   {
@@ -151,8 +150,7 @@
     "description": "The US is a stimulus reference, not a Compound.",
     "input": "Pair.Simultaneous(tone, Compound(cs_list=[shock, airpuff]))",
     "error": {
-      "type": "ParseError",
-      "code": "PARSE_ERROR"
+      "type": "ParseError"
     }
   },
   {
@@ -160,8 +158,7 @@
     "description": "TrulyRandom takes a stimulus reference as its CS.",
     "input": "TrulyRandom(Compound(cs_list=[tone, light]), shock)",
     "error": {
-      "type": "ParseError",
-      "code": "PARSE_ERROR"
+      "type": "ParseError"
     }
   },
   {
@@ -169,8 +166,7 @@
     "description": "ExplicitlyUnpaired takes a stimulus reference as its CS.",
     "input": "ExplicitlyUnpaired(Compound(cs_list=[tone, light]), shock, min_separation=30s)",
     "error": {
-      "type": "ParseError",
-      "code": "PARSE_ERROR"
+      "type": "ParseError"
     }
   },
   {
@@ -178,8 +174,7 @@
     "description": "Differential takes stimulus references. An element contrasted with a compound that contains it is a feature-negative arrangement (Tier B).",
     "input": "Differential(cs_positive=tone, cs_negative=Compound(cs_list=[tone, light]), us=shock)",
     "error": {
-      "type": "ParseError",
-      "code": "PARSE_ERROR"
+      "type": "ParseError"
     }
   }
 ]

@@ -262,83 +262,83 @@
     "id": "trial_structure_error_missing_type",
     "description": "@trial_mix without type parameter triggers TRIAL_MIX_MISSING_TYPE",
     "input": "@trial_mix(components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=1, count=15, duration=54s}])\n\nMix(FI18s LH3s, EXT)",
-    "expected_error": "TRIAL_MIX_MISSING_TYPE"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_MISSING_TYPE"}
   },
   {
     "id": "trial_structure_error_missing_components",
     "description": "@trial_mix without components array triggers TRIAL_MIX_MISSING_COMPONENTS",
     "input": "@trial_mix(type=\"peak\")\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_MISSING_COMPONENTS"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_MISSING_COMPONENTS"}
   },
   {
     "id": "trial_structure_error_component_missing_role",
     "description": "Component object without 'role' field triggers TRIAL_MIX_COMPONENT_MISSING_ROLE",
     "input": "@trial_mix(type=\"peak\", components=[{ref=0, count=45}, {role=\"probe\", ref=1, count=15, duration=54s}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_COMPONENT_MISSING_ROLE"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_COMPONENT_MISSING_ROLE"}
   },
   {
     "id": "trial_structure_error_component_missing_ref",
     "description": "Component object without 'ref' field triggers TRIAL_MIX_COMPONENT_MISSING_REF",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", count=45}, {role=\"probe\", ref=1, count=15, duration=54s}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_COMPONENT_MISSING_REF"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_COMPONENT_MISSING_REF"}
   },
   {
     "id": "trial_structure_error_duplicate_ref",
     "description": "Two components with identical ref triggers TRIAL_MIX_DUPLICATE_REF",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=0, count=15, duration=54s}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_DUPLICATE_REF"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_DUPLICATE_REF"}
   },
   {
     "id": "trial_structure_error_invalid_ref",
     "description": "Component ref beyond Mix component count triggers TRIAL_MIX_INVALID_REF",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=5, count=15, duration=54s}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_INVALID_REF"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_INVALID_REF"}
   },
   {
     "id": "trial_structure_error_unknown_role",
     "description": "Component role not in catalog triggers TRIAL_MIX_UNKNOWN_ROLE",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"baseline\", ref=0, count=45}, {role=\"probe\", ref=1, count=15, duration=54s}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_UNKNOWN_ROLE",
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_UNKNOWN_ROLE"},
     "_note": "'baseline' is not a role registered in role_catalog (valid peak roles: 'reinforced', 'probe')."
   },
   {
     "id": "trial_structure_error_unexpected_role_for_type",
     "description": "Role valid in catalog but not allowed for declared type triggers TRIAL_MIX_UNEXPECTED_ROLE",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=1, count=15, duration=54s}, {role=\"extinction\", ref=0}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_UNEXPECTED_ROLE",
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_UNEXPECTED_ROLE"},
     "_note": "'extinction' is a valid role for reinstatement type, not peak."
   },
   {
     "id": "trial_structure_error_missing_required_role",
     "description": "components missing a required role for the type triggers TRIAL_MIX_MISSING_REQUIRED_ROLE",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_MISSING_REQUIRED_ROLE",
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_MISSING_REQUIRED_ROLE"},
     "_note": "peak requires both 'reinforced' and 'probe' roles; 'probe' is missing."
   },
   {
     "id": "trial_structure_error_component_missing_attr_peak_probe_duration",
     "description": "peak probe without 'duration' attribute triggers TRIAL_MIX_COMPONENT_MISSING_ATTR",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=1, count=15}])\n\nMix(FI18s, EXT)",
-    "expected_error": "TRIAL_MIX_COMPONENT_MISSING_ATTR",
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_COMPONENT_MISSING_ATTR"},
     "_note": "role='probe' under type='peak' requires 'duration' per role_catalog."
   },
   {
     "id": "trial_structure_error_wrong_primitive",
     "description": "@trial_mix applied to MTS triggers TRIAL_MIX_WRONG_PRIMITIVE",
     "input": "@trial_mix(type=\"peak\", components=[{role=\"reinforced\", ref=0, count=45}, {role=\"probe\", ref=1, count=15, duration=54s}])\n\nMTS(samples=3, comparisons=3)",
-    "expected_error": "TRIAL_MIX_WRONG_PRIMITIVE",
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_WRONG_PRIMITIVE"},
     "_note": "MTS is Operant.TrialBased (discrete-trial). For MTS probe testing, use @testing (procedure-stimulus) instead."
   },
   {
     "id": "trial_structure_error_probe_out_of_anchor_range",
     "description": "temporal_bisection probe durations outside [short, long] range triggers TRIAL_MIX_PROBE_OUT_OF_ANCHOR_RANGE",
     "input": "@trial_mix(type=\"temporal_bisection\", components=[{role=\"short_anchor\", ref=0, duration=2s, count=20}, {role=\"long_anchor\", ref=1, duration=8s, count=20}, {role=\"probe\", ref=2, count=10, durations=[\"1s\", \"4s\", \"10s\"]}])\n\nMix(FI2s, FI8s, EXT)",
-    "expected_error": "TRIAL_MIX_PROBE_OUT_OF_ANCHOR_RANGE"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_PROBE_OUT_OF_ANCHOR_RANGE"}
   },
   {
     "id": "trial_structure_error_invalid_duration_list",
     "description": "malformed time string in probe.durations triggers TRIAL_MIX_INVALID_DURATION_LIST",
     "input": "@trial_mix(type=\"temporal_bisection\", components=[{role=\"short_anchor\", ref=0, duration=2s, count=20}, {role=\"long_anchor\", ref=1, duration=8s, count=20}, {role=\"probe\", ref=2, count=10, durations=[\"three_seconds\", \"4s\"]}])\n\nMix(FI2s, FI8s, EXT)",
-    "expected_error": "TRIAL_MIX_INVALID_DURATION_LIST"
+    "expected_error": {"type": "SemanticError", "code": "TRIAL_MIX_INVALID_DURATION_LIST"}
   }
 ]

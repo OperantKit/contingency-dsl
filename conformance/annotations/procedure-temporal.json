@@ -923,6 +923,6 @@
     "id": "temporal_components_wrong_schedule",
     "description": "@components on a schedule without components that alternate",
     "input": "FI 5-s @components(duration=60-s)",
-    "expected_error": "COMPONENTS_WRONG_SCHEDULE"
+    "expected_error": {"type": "SemanticError", "code": "COMPONENTS_WRONG_SCHEDULE"}
   }
 ]

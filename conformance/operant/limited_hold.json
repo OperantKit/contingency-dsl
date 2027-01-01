@@ -102,13 +102,13 @@
     "id": "lh_on_chain_error",
     "description": "Error: LH applied to entire Chain → LH_ON_COMPOUND",
     "input": "Chain(FR5, FI30) LH10",
-    "expected_error": "LH_ON_COMPOUND"
+    "expected_error": {"type": "SemanticError", "code": "LH_ON_COMPOUND"}
   },
   {
     "id": "lh_on_conc_error",
     "description": "Error: LH applied to entire Conc → LH_ON_COMPOUND",
     "input": "(Conc(VI30, VI60)) LH10",
-    "expected_error": "LH_ON_COMPOUND"
+    "expected_error": {"type": "SemanticError", "code": "LH_ON_COMPOUND"}
   },
   {
     "id": "lh_alias_param_decl",

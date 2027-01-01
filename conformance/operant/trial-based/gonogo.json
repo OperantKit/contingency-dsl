@@ -475,48 +475,48 @@
     "id": "gonogo_error_responseWindow_zero",
     "description": "Error: responseWindow=0s → GONOGO_NONPOSITIVE_RESPONSE_WINDOW",
     "input": "GoNoGo(responseWindow=0s, consequence=CRF, ITI=10s)",
-    "expected_error": "GONOGO_NONPOSITIVE_RESPONSE_WINDOW"
+    "expected_error": {"type": "SemanticError", "code": "GONOGO_NONPOSITIVE_RESPONSE_WINDOW"}
   },
   {
     "id": "gonogo_error_responseWindow_no_unit",
     "description": "Error: responseWindow=5 (no time unit) → GONOGO_RESPONSE_WINDOW_TIME_UNIT_REQUIRED",
     "input": "GoNoGo(responseWindow=5, consequence=CRF, ITI=10s)",
-    "expected_error": "GONOGO_RESPONSE_WINDOW_TIME_UNIT_REQUIRED"
+    "expected_error": {"type": "SemanticError", "code": "GONOGO_RESPONSE_WINDOW_TIME_UNIT_REQUIRED"}
   },
   {
     "id": "gonogo_error_missing_responseWindow",
     "description": "Error: responseWindow omitted → MISSING_GONOGO_PARAM",
     "input": "GoNoGo(consequence=CRF, ITI=10s)",
-    "expected_error": "MISSING_GONOGO_PARAM"
+    "expected_error": {"type": "SemanticError", "code": "MISSING_GONOGO_PARAM"}
   },
   {
     "id": "gonogo_error_missing_consequence",
     "description": "Error: consequence omitted → MISSING_GONOGO_PARAM",
     "input": "GoNoGo(responseWindow=5s, ITI=10s)",
-    "expected_error": "MISSING_GONOGO_PARAM"
+    "expected_error": {"type": "SemanticError", "code": "MISSING_GONOGO_PARAM"}
   },
   {
     "id": "gonogo_error_negative_iti",
     "description": "Error: ITI=-1s → GONOGO_NONPOSITIVE_ITI",
     "input": "GoNoGo(responseWindow=5s, consequence=CRF, ITI=-1s)",
-    "expected_error": "GONOGO_NONPOSITIVE_ITI"
+    "expected_error": {"type": "SemanticError", "code": "GONOGO_NONPOSITIVE_ITI"}
   },
   {
     "id": "gonogo_error_compound_consequence",
     "description": "Error: consequence is compound schedule → GONOGO_INVALID_CONSEQUENCE",
     "input": "GoNoGo(responseWindow=5s, consequence=Conc(VI10s, VI20s), ITI=10s)",
-    "expected_error": "GONOGO_INVALID_CONSEQUENCE"
+    "expected_error": {"type": "SemanticError", "code": "GONOGO_INVALID_CONSEQUENCE"}
   },
   {
     "id": "gonogo_error_recursive_consequence",
     "description": "Error: consequence is GoNoGo (recursive) → GONOGO_RECURSIVE_CONSEQUENCE",
     "input": "GoNoGo(responseWindow=5s, consequence=GoNoGo(responseWindow=3s, consequence=CRF, ITI=5s), ITI=10s)",
-    "expected_error": "GONOGO_RECURSIVE_CONSEQUENCE"
+    "expected_error": {"type": "SemanticError", "code": "GONOGO_RECURSIVE_CONSEQUENCE"}
   },
   {
     "id": "gonogo_error_duplicate_kwarg",
     "description": "Error: duplicate responseWindow → DUPLICATE_GONOGO_KW_ARG",
     "input": "GoNoGo(responseWindow=5s, responseWindow=10s, consequence=CRF, ITI=10s)",
-    "expected_error": "DUPLICATE_GONOGO_KW_ARG"
+    "expected_error": {"type": "SemanticError", "code": "DUPLICATE_GONOGO_KW_ARG"}
   }
 ]

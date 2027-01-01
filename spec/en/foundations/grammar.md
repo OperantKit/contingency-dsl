@@ -146,6 +146,15 @@ Conforming parsers MUST follow this error recovery policy regardless of the para
 **Error reporting requirements (MUST):**
 - Report at least one error with its error code, position (line and column), and error category (`LexError`, `ParseError`, or `SemanticError`).
 - The error code MUST match one of the codes defined in the paradigm-specific error registries (`conformance/foundations/errors.json`, `conformance/operant/errors.json`, `conformance/respondent/errors.json`).
+- The error category MUST be the one the conformance suite gives for the input. The categories mean:
+
+| Category | When |
+|---|---|
+| `LexError` | The characters form no token. |
+| `ParseError` | The text cannot be read as an expression: a token is missing or unexpected, a compound has one component, or an argument name does not exist. |
+| `SemanticError` | The text can be read, but a value is out of range, an argument is repeated, a required argument is missing among others, a time unit is missing or not allowed, or a name refers to nothing. |
+
+  The suite decides the cases on the border. `Lag -1` and `RD = -1s` are a `SemanticError`, and `FR -1` is a `ParseError`. `MTS()` is a `SemanticError`, and `DiscriminatedAvoidance()` is a `ParseError`.
 
 **Multiple error recovery (SHOULD):**
 - Parsers SHOULD implement **panic-mode recovery** (Aho et al., 2006, §4.8.2): upon detecting an error, discard input tokens until a synchronization token is reached, then resume parsing.

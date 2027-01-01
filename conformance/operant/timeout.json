@@ -256,13 +256,13 @@
     "id": "to_missing_duration_error",
     "description": "Error: TO without duration → MISSING_TO_DURATION",
     "input": "VI 60s TO(reset_on_response=true)",
-    "expected_error": "MISSING_TO_DURATION"
+    "expected_error": {"type": "SemanticError", "code": "MISSING_TO_DURATION"}
   },
   {
     "id": "to_missing_reset_rule_error",
     "description": "Error: TO without reset_on_response → MISSING_TO_RESET_RULE",
     "input": "VI 60s TO(duration=30s)",
-    "expected_error": "MISSING_TO_RESET_RULE"
+    "expected_error": {"type": "SemanticError", "code": "MISSING_TO_RESET_RULE"}
   },
   {
     "id": "to_on_ext_warning",
@@ -288,30 +288,30 @@
     "id": "to_on_compound_error",
     "description": "Error: TO applied to entire Conc → TO_ON_COMPOUND",
     "input": "(Conc(VI 30s, VI 60s)) TO(duration=30s, reset_on_response=true)",
-    "expected_error": "TO_ON_COMPOUND"
+    "expected_error": {"type": "SemanticError", "code": "TO_ON_COMPOUND"}
   },
   {
     "id": "to_on_chain_error",
     "description": "Error: TO applied to entire Chain → TO_ON_COMPOUND",
     "input": "(Chain(FR 5, FI 30s)) TO(duration=30s, reset_on_response=true)",
-    "expected_error": "TO_ON_COMPOUND"
+    "expected_error": {"type": "SemanticError", "code": "TO_ON_COMPOUND"}
   },
   {
     "id": "to_duplicate_kwarg_error",
     "description": "Error: duplicate TO keyword arg → DUPLICATE_TO_PARAM",
     "input": "VI 60s TO(duration=30s, duration=60s, reset_on_response=true)",
-    "expected_error": "DUPLICATE_TO_PARAM"
+    "expected_error": {"type": "SemanticError", "code": "DUPLICATE_TO_PARAM"}
   },
   {
     "id": "to_nonpositive_duration_error",
     "description": "Error: TO duration=0 → TO_NONPOSITIVE_DURATION",
     "input": "VI 60s TO(duration=0s, reset_on_response=true)",
-    "expected_error": "TO_NONPOSITIVE_DURATION"
+    "expected_error": {"type": "SemanticError", "code": "TO_NONPOSITIVE_DURATION"}
   },
   {
     "id": "to_missing_time_unit_error",
     "description": "Error: TO duration without time unit → TO_TIME_UNIT_REQUIRED",
     "input": "VI 60s TO(duration=30, reset_on_response=true)",
-    "expected_error": "TO_TIME_UNIT_REQUIRED"
+    "expected_error": {"type": "SemanticError", "code": "TO_TIME_UNIT_REQUIRED"}
   }
 ]

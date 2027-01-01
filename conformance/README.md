@@ -61,6 +61,8 @@ Execution engines SHOULD validate against `ast-resolved.schema.json` to reject u
 }
 ```
 
+`type` is always present. `code` is left out where the specification gives none. Some files write the same object under `expected_error`. The cases of `representations/` are about a conversion, not about the notation, and name the error of the conversion.
+
 ### Multi-error cases
 
 Tests with multiple errors use `errors` (array) instead of `error` (single object):

@@ -233,7 +233,7 @@
     "input": "experiment 1:\n  VI 30-s\n\nexperiment 1:\n  VI 60-s",
     "expected_error": {
       "code": "DUPLICATE_EXPERIMENT_LABEL",
-      "severity": "SemanticError",
+      "type": "SemanticError",
       "label": "1"
     }
   },

@@ -202,25 +202,25 @@
     "id": "err_rc_missing_amount",
     "description": "ResponseCost without amount is a SemanticError (constraint §91).",
     "input": "@reinforcer(\"token\") VI 60s ResponseCost(unit=\"token\")",
-    "error": "MISSING_RC_AMOUNT"
+    "error": {"type": "SemanticError", "code": "MISSING_RC_AMOUNT"}
   },
   {
     "id": "err_rc_amount_zero",
     "description": "amount=0 is a SemanticError (constraint §92).",
     "input": "@reinforcer(\"token\") VI 60s ResponseCost(amount=0)",
-    "error": "RC_AMOUNT_NONPOSITIVE"
+    "error": {"type": "SemanticError", "code": "RC_AMOUNT_NONPOSITIVE"}
   },
   {
     "id": "err_rc_amount_negative",
     "description": "Negative amount is a SemanticError (constraint §92).",
     "input": "@reinforcer(\"token\") VI 60s ResponseCost(amount=-1)",
-    "error": "RC_AMOUNT_NONPOSITIVE"
+    "error": {"type": "SemanticError", "code": "RC_AMOUNT_NONPOSITIVE"}
   },
   {
     "id": "err_rc_on_compound",
     "description": "ResponseCost applied to a Compound is a SemanticError (constraint §94). Apply per-component instead.",
     "input": "@reinforcer(\"token\") Conc(VI 30s, VI 60s, COD=2s) ResponseCost(amount=1)",
-    "error": "RC_ON_COMPOUND"
+    "error": {"type": "SemanticError", "code": "RC_ON_COMPOUND"}
   },
   {
     "id": "rc_on_sidman_permitted",
@@ -251,12 +251,12 @@
     "id": "err_rc_duplicate_amount",
     "description": "Duplicate amount keyword is a SemanticError (constraint §95).",
     "input": "@reinforcer(\"token\") VI 60s ResponseCost(amount=1, amount=2)",
-    "error": "DUPLICATE_RC_PARAM"
+    "error": {"type": "SemanticError", "code": "DUPLICATE_RC_PARAM"}
   },
   {
     "id": "err_rc_duplicate_unit",
     "description": "Duplicate unit keyword is a SemanticError (constraint §95).",
     "input": "@reinforcer(\"token\") VI 60s ResponseCost(amount=1, unit=\"token\", unit=\"point\")",
-    "error": "DUPLICATE_RC_PARAM"
+    "error": {"type": "SemanticError", "code": "DUPLICATE_RC_PARAM"}
   }
 ]
