@@ -45,6 +45,21 @@
     }
   },
   {
+    "id": "compound_positional_list",
+    "description": "R11. Compound with the bracketed CS list as the first positional argument.",
+    "input": "Compound([tone, light])",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Compound",
+        "cs_list": ["tone", "light"],
+        "mode": "Simultaneous"
+      }
+    }
+  },
+  {
     "id": "serial_two_stimuli",
     "description": "R12. Serial CS sequence with ISI (Rescorla, 1972).",
     "input": "Serial(cs_list=[light, tone], isi=3s)",
@@ -71,6 +86,21 @@
         "type": "Serial",
         "cs_list": ["light", "tone", "clicker"],
         "isi": { "value": 2.0, "unit": "s" }
+      }
+    }
+  },
+  {
+    "id": "serial_positional_list",
+    "description": "R12. Serial with the bracketed CS list as the first positional argument.",
+    "input": "Serial([light, tone], isi=3-s)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Serial",
+        "cs_list": ["light", "tone"],
+        "isi": { "value": 3.0, "unit": "s" }
       }
     }
   },
