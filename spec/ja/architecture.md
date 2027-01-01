@@ -464,8 +464,9 @@ class AnnotationRegistry:
 <annotation_args>    ::= <positional_form> | <keyword_only_form>
 <positional_form>    ::= <annotation_val> ("," <annotation_kv>)*
 <keyword_only_form>  ::= <annotation_kv> ("," <annotation_kv>)*
-<annotation_kv>      ::= <ident> "=" <annotation_val>
-<annotation_val>     ::= <string_literal> | <number>
+<annotation_kv>      ::= <annotation_key> "=" <annotation_val>
+<annotation_key>     ::= [a-zA-Z_][a-zA-Z0-9_]*   -- <reserved_annotation_key> に一致してはならない
+<annotation_val>     ::= <string_literal> | <time_value> | <number> | <boolean>
                        | <annotation_array>   -- 構造化値
                        | <annotation_object>  -- 構造化値
 <annotation_array>   ::= "[" (<annotation_val> ("," <annotation_val>)*)? "]"

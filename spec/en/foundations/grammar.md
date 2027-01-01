@@ -2,7 +2,7 @@
 
 > Part of the contingency-dsl foundations layer. Defines the paradigm-neutral CFG / LL(2) structure, meta-grammar, token types, parse-tree conventions, and identifier conventions. Operant-specific schedule productions live in `operant/grammar.md`; respondent-specific productions in `respondent/grammar.md`.
 
-**Companion document:** [LL(2) Formal Proof](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof, and paradigm-preservation proofs. The grammar has one LL(2) decision point in the core schedule expressions (`PosTail` in compound `arg_list`); imports and module members add two more (§11.0 of the proof); all other decision points are LL(1).
+**Companion document:** [LL(2) Formal Proof](ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof, and paradigm-preservation proofs. The grammar has one LL(2) decision point in the core schedule expressions (`PosTail` in compound `arg_list`); imports and module members add two more (§11.0 of the proof), and the first argument of an annotation one more (§9.1); all other decision points are LL(1).
 
 ---
 

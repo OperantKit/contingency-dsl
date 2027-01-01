@@ -286,6 +286,7 @@ DSL grammar の `annotation_val` プロダクション (grammar.ebnf §4.7) に
 | `"number"` | `3.14` | JSON number | `number` |
 | `"integer"` | `42` | JSON integer | `number` (意味論: 小数点なし) |
 | `"time_value"` | `60min`, `30s`, `2000ms` | JSON number (秒に正規化) | `time_value` → `number time_unit` |
+| `"boolean"` | `true`, `false` | JSON boolean | `boolean` |
 | `"object"` | `{key1=val1, key2=val2}` | JSON object | `annotation_object` |
 | `"array<T>"` | `[val1, val2, ...]` | JSON array | `annotation_array` |
 
@@ -303,7 +304,7 @@ grammar プロダクション `annotation_array` / `annotation_object`
 - `array<time_value>` — 時間値配列 (例: `["3s", "150ms"]`)
 - `array<object>` — オブジェクト配列 (例: `[{role="probe", count=15}, ...]`)
 
-**`object`** — ident → 値の写像。キーは `ident` プロダクション (英数字 +
+**`object`** — ident → 値の写像。キーは `annotation_key` プロダクション (英数字 +
 アンダースコア) に従う。値は任意の `annotation_val` を取れるため
 任意深度のネストが可能。
 
@@ -342,13 +343,13 @@ AST およびスキーマ検証では**秒**に正規化した JSON number と�
 **サポート済み**:
 - `array<T>` による任意型の配列 (§7.0)
 - `object` によるネストオブジェクト (§7.0)
+- `boolean` によるブールリテラル (`true` / `false`)
 
 **`annotation_val` が現時点でサポートしない**もの:
 - スケジュール式への参照 (整数インデックスまたは識別子による参照は
   validator レベルではサポート済みだが、型としてのファーストクラス化は未実装)
-- ブールリテラル (`true` / `false`)
 
-これらが必要になった場合、`annotation_val` への additive 拡張
+これが必要になった場合、`annotation_val` への additive 拡張
 (design-philosophy §8.1) と本仕様の型識別子追加が必要となる。
 
 ---
@@ -481,7 +482,8 @@ grammar.ebnf は annotation の構文形を以下のように定義する:
 
 ```ebnf
 annotation       ::= "@" annotation_name ("(" annotation_args ")")?
-annotation_val   ::= string_literal | time_value | number
+annotation_val   ::= string_literal | time_value | number | boolean
+                   | annotation_array | annotation_object
 ```
 
 本仕様は **どの `annotation_name` 値が存在するか** と

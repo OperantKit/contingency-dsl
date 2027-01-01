@@ -40,12 +40,12 @@
         "type": { "const": "Annotation" },
         "keyword": { "type": "string" },
         "positional": {
-          "description": "First positional argument, if any. Accepts any AnnotationValue (string/number/array/object).",
+          "description": "First positional argument, if any. Accepts any AnnotationValue (string/number/boolean/array/object).",
           "$ref": "#/$defs/AnnotationValue"
         },
         "params": {
           "type": "object",
-          "description": "Named parameters (key=value pairs). Time values (e.g., time=60min in source) are normalized to a number in the canonical unit (seconds by default) before storage; the original unit is not preserved in the AST. Values may be strings, numbers, arrays, or objects.",
+          "description": "Named parameters (key=value pairs). Time values (e.g., time=60min in source) are normalized to a number in the canonical unit (seconds by default) before storage; the original unit is not preserved in the AST. Values may be strings, numbers, booleans, arrays, or objects.",
           "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
         }
       },
@@ -54,10 +54,11 @@
     },
 
     "AnnotationValue": {
-      "description": "Value of an annotation argument (positional or params). Recursive definition supports string/number literals, arrays, and objects. Grammar: annotation_val ::= string_literal | time_value | number | annotation_array | annotation_object.",
+      "description": "Value of an annotation argument (positional or params). Recursive definition supports string/number/boolean literals, arrays, and objects. Grammar: annotation_val ::= string_literal | time_value | number | boolean | annotation_array | annotation_object.",
       "oneOf": [
         { "type": "string" },
         { "type": "number" },
+        { "type": "boolean" },
         {
           "type": "array",
           "description": "annotation_array — ordered list of AnnotationValue.",
@@ -65,7 +66,7 @@
         },
         {
           "type": "object",
-          "description": "annotation_object — map from ident to AnnotationValue. Keys follow the ident production (alphanumeric + underscore).",
+          "description": "annotation_object — map from ident to AnnotationValue. Keys follow the annotation_key production (alphanumeric + underscore).",
           "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
         }
       ]

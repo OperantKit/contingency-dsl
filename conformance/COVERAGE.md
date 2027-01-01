@@ -90,7 +90,7 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | 49 | `annotation` | `annotations/measurement.json`, `annotations/program-level.json` | — | ✅ |
 | 50 | `annotation_args` | `annotations/measurement.json` | positional + keyword-only forms | ✅ |
 | 51 | `annotation_kv` | `annotations/measurement.json` | `measurement_session_end_first` etc. | ✅ |
-| 52 | `annotation_val` | `annotations/measurement.json` | string, time_value, number | ✅ All 3 types |
+| 52 | `annotation_val` | `annotations/measurement.json` | string, time_value, number, boolean (`measurement_probe_policy_blocked_order`) | ✅ All 4 scalar types |
 | 53 | `time_value` (annotation) | `annotations/measurement.json` | `measurement_session_end_first` | ✅ |
 | 54 | `string_literal` | `annotations/measurement.json`, `annotations/program-level.json` | `measurement_full_preamble`, `program_annotations_full_preamble` | ✅ |
 

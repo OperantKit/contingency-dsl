@@ -70,7 +70,7 @@ Paper は `shared_annotations` を持ち、これは各 Experiment に継承さ�
 ```
 file            ::= paper | experiment_body | program
 paper           ::= program_annotation* experiment_decl+
-experiment_decl ::= "experiment" experiment_label ":" experiment_body
+experiment_decl ::= "experiment" experiment_label ":" (experiment_body | program)
 experiment_body ::= program_annotation* (phase_decl | progressive_decl | shaping_decl)+
 ```
 

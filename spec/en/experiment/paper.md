@@ -70,7 +70,7 @@ The grammar (`schema/operant/grammar.ebnf`) defines three top-level file forms:
 ```
 file            ::= paper | experiment_body | program
 paper           ::= program_annotation* experiment_decl+
-experiment_decl ::= "experiment" experiment_label ":" experiment_body
+experiment_decl ::= "experiment" experiment_label ":" (experiment_body | program)
 experiment_body ::= program_annotation* (phase_decl | progressive_decl | shaping_decl)+
 ```
 

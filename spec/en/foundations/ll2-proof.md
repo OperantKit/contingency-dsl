@@ -8,7 +8,7 @@
 2. **Not LL(1)** — there exists at least one decision point requiring 2-token lookahead.
 3. **Unambiguous** — every valid input has exactly one parse tree.
 
-**Caveat (§9).** The annotation system introduces a narrow LL(2)/LL(3) boundary case for program-level annotations. The core schedule grammar (excluding annotations) is strictly LL(2). With annotations, LL(2) holds under standard greedy disambiguation; strict LL(3) applies to one specific token triple. See §9 for analysis.
+**Caveat (§9).** The annotation system introduces a narrow LL(2)/LL(3) boundary case for program-level annotations. The core schedule grammar (excluding annotations) is strictly LL(2). With annotations, LL(2) holds under standard greedy disambiguation; strict LL(3) applies to an opening parenthesis followed by a word that can both name an argument and start a schedule. See §9 for analysis.
 
 **Extension (§10).** The Operant.Stateful layer (`Pctl`, `Adj`, `Interlock` as defined in `schema/operant/stateful/grammar.ebnf`) preserves the LL(2) classification. All new decision points are LL(1); no existing decision points are invalidated. See §10 for the complete FIRST/FOLLOW analysis.
 
@@ -138,13 +138,15 @@ TimeSuffix_opt    → DASH TIME_UNIT | TIME_UNIT | ε
 ```
 Compound          → COMB LPAREN ArgList RPAREN
                   | INTERP LPAREN Schedule COMMA Schedule InterpKwArgs RPAREN
-ArgList           → Schedule COMMA Schedule PosTail KwTail
-PosTail           → COMMA Schedule PosTail | ε
+ArgList           → AnnotatedSchedule COMMA AnnotatedSchedule PosTail KwTail
+PosTail           → COMMA AnnotatedSchedule PosTail | ε
 KwTail            → COMMA KW_NAME EQ Value KwTail | ε
 InterpKwArgs      → COMMA InterpKwArg InterpKwTail
 InterpKwTail      → COMMA InterpKwArg InterpKwTail | ε
 InterpKwArg       → INTERP_KW EQ InterpKwValue
 ```
+
+`AnnotatedSchedule → Schedule Annotations` (§3.1) has the same first tokens as `Schedule`, so the sections below write `Schedule` for a component: `FIRST₁(AnnotatedSchedule) = FIRST₁(Schedule)`, and the pairs `(COMMA, t)` of §6.3 are the same. Whether another annotation follows a component is LL(1): `AT ∉ {COMMA, RPAREN}`, the tokens that can follow a component.
 
 ### 3.4 Modifiers
 
@@ -649,7 +651,7 @@ At the `PosTail` decision point, after consuming a positional schedule:
 | D11 | `Modifier` (5 alternatives†) | ✓ | — | DR_KW / PR_KW / REPEAT_KW / LAG_KW / PCTL_KW disjoint (§10.3) |
 | D12 | `AversiveSchedule` (2 alternatives) | ✓ | — | SIDMAN_KW / DA_KW disjoint |
 | D13 | `Compound` (2 alternatives) | ✓ | — | COMB / INTERP disjoint |
-| D14 | `AnnotationArgs` (2 alternatives) | ✓ | — | STRING∪NUM vs IDENT disjoint (§9.1) |
+| D14 | `AnnotationArgs` (2 alternatives) | ✗ | ✓ | `true` / `false` as a value or a name: `EQ` as the second token (§9.1) |
 | D15 | `AnnotationArgs_opt` (optional) | ⚠ | ⚠ | See §9 |
 | D16 | `PctlKwTail` repetition | ✓ | — | COMMA vs RPAREN (§10.4.1) |
 | D17 | `PctlValue` (2 alternatives) | ✓ | — | NUM vs PCTL_DIR_VAL (§10.4.2) |
@@ -681,7 +683,7 @@ We have shown the grammar is LL(2) (§6.3). Therefore it is unambiguous. ∎
 
 ## 9. Annotation System: LL(2)/LL(3) Boundary
 
-### 9.1 AnnotationArgs Internal Decision — LL(1)
+### 9.1 AnnotationArgs Internal Decision — LL(2)
 
 ```
 AnnotationArgs    → PositionalForm | KeywordOnlyForm
@@ -690,13 +692,20 @@ KeywordOnlyForm   → AnnotationKv AnnotationKvTail
 ```
 
 ```
-FIRST₁(PositionalForm)   = FIRST₁(AnnotationVal) = { STRING, NUM }
-FIRST₁(KeywordOnlyForm)  = FIRST₁(AnnotationKv)  = { IDENT }
+FIRST₁(PositionalForm)   = FIRST₁(AnnotationVal) = { STRING, NUM, KW_TRUE, KW_FALSE, LBRACKET, LBRACE }
+FIRST₁(KeywordOnlyForm)  = FIRST₁(AnnotationKv)  = WORD
 ```
 
-`{STRING, NUM} ∩ {IDENT} = ∅`. **LL(1).** ✓
+`WORD` is the set of token classes an `annotation_key` can be read as: `IDENT`, a capitalized word, and every keyword that `reserved_annotation_key` does not list. It contains `KW_TRUE` and `KW_FALSE` (`@x(true=1)` names an argument `true`), so the intersection is `{KW_TRUE, KW_FALSE}` and the decision is not LL(1). The second token decides:
 
-*Note:* The grammar.ebnf comment (line 319) claims LL(2) for this decision, anticipating a lexer that doesn't distinguish IDENT from annotation names. With the keyword-aware lexer assumed here, it's LL(1).
+```
+FIRST₂(KeywordOnlyForm) = { (w, EQ) : w ∈ WORD }
+FIRST₂(PositionalForm) restricted to KW_TRUE, KW_FALSE = { (b, COMMA), (b, RPAREN) : b ∈ {KW_TRUE, KW_FALSE} }
+```
+
+`EQ ∉ {COMMA, RPAREN}`. **LL(2).** ✓
+
+Inside the keyword tail, an array and an object, no choice between a name and a value arises, so those positions stay LL(1).
 
 ### 9.2 AnnotationArgs_opt — The Boundary Case
 
@@ -718,9 +727,12 @@ FOLLOW₁(Annotation in ProgramAnnotations) ⊇ FIRST₁(AnnotatedSchedule)
 **Schedule-level context (`Annotations` in AnnotatedSchedule):**
 
 ```
-FOLLOW₁(Annotation in Annotations) = { AT, EOF }
-{ LPAREN } ∩ { AT, EOF } = ∅
+FOLLOW₁(Annotation in Annotations) = { AT, COMMA, RPAREN, KW_EXPERIMENT, KW_PHASE,
+                                       KW_PROGRESSIVE, KW_SHAPING, EOF }
+LPAREN ∉ FOLLOW₁(Annotation in Annotations)
 ```
+
+`COMMA` and `RPAREN` follow an annotated component of a compound (§3.3); `KW_EXPERIMENT` follows an experiment whose body is a single program (§11.8.3).
 
 **LL(1).** ✓ (No conflict at schedule level.)
 
@@ -728,10 +740,11 @@ FOLLOW₁(Annotation in Annotations) = { AT, EOF }
 
 ```
 FIRST₂(LPAREN AnnotationArgs RPAREN):
-= { (LPAREN, STRING), (LPAREN, NUM), (LPAREN, IDENT) }
+= { (LPAREN, STRING), (LPAREN, NUM), (LPAREN, KW_TRUE), (LPAREN, KW_FALSE),
+    (LPAREN, LBRACKET), (LPAREN, LBRACE) } ∪ { (LPAREN, w) : w ∈ WORD }
 ```
 
-(AnnotationArgs starts with STRING, NUM, or IDENT.)
+(AnnotationArgs starts with a value or with the name of an argument; `WORD` is defined in §9.1.)
 
 ```
 FOLLOW₂(Annotation when followed by LPAREN-initial schedule):
@@ -745,13 +758,15 @@ FOLLOW₂(Annotation when followed by LPAREN-initial schedule):
 **LL(2) intersection:**
 
 ```
-{ (LPAREN, STRING), (LPAREN, NUM), (LPAREN, IDENT) }
+FIRST₂(LPAREN AnnotationArgs RPAREN)
 ∩
 { (LPAREN, SCHED_TYPE), ..., (LPAREN, IDENT), (LPAREN, LPAREN) }
-= { (LPAREN, IDENT) }
+= { (LPAREN, w) : w ∈ WORD ∩ FIRST₁(Schedule) }
 ```
 
-**LL(2) conflict on `(LPAREN, IDENT)`.** This arises when:
+`WORD ∩ FIRST₁(Schedule)` holds `IDENT` and the schedule keywords that can also name an argument (`LAG_KW`, `SIDMAN_KW`, `DA_KW`, `ESCAPE_KW` and the Operant.Stateful keywords of §10). `SCHED_TYPE`, `EXT`, `CRF`, `COMB`, `INTERP`, `DR_KW`, `PR_KW` and `REPEAT_KW` are outside it, because `reserved_annotation_key` lists them.
+
+**LL(2) conflict on `(LPAREN, w)`.** With `IDENT` as the example, this arises when:
 - Annotation keyword-only args: `@foo(bar = ...)` — token pair `(LPAREN, IDENT:bar)`
 - Grouped schedule with binding reference: `@foo` (no args) then `(x)` — token pair `(LPAREN, IDENT:x)`
 
@@ -764,6 +779,8 @@ Annotation args:           (LPAREN, IDENT, EQ)
 Grouped schedule (ident):  (LPAREN, IDENT, RPAREN) or (LPAREN, IDENT, LH_KW)
                            or (LPAREN, IDENT, COMMA) — but never (LPAREN, IDENT, EQ)
 ```
+
+For a keyword `w` the third token of the grouped schedule is the first argument of that schedule (`NUM` or `LPAREN`), which is not `EQ` either.
 
 `EQ` does not follow a bare `IDENT` in any schedule context (`EQ` only appears after `PARAM_NAME` in param_decl, after `KW_NAME` in keyword_arg, etc. — never after a user identifier in schedule position).
 
@@ -975,11 +992,7 @@ The §9 LL(2)/LL(3) boundary analysis is affected only through the expansion of 
 
 **§9.3 LL(2) intersection re-check:**
 
-```
-FIRST₂(LPAREN AnnotationArgs RPAREN) = { (LPAREN, STRING), (LPAREN, NUM), (LPAREN, IDENT) }
-```
-
-This set is unchanged (Operant.Stateful adds no new `AnnotationArgs` forms).
+`FIRST₂(LPAREN AnnotationArgs RPAREN)` is the set given in §9.3 (Operant.Stateful adds no new `AnnotationArgs` forms).
 
 ```
 FOLLOW₂(Annotation in ProgramAnnotations) ⊇ { (LPAREN, t) : t ∈ FIRST₁(Schedule) }
@@ -987,17 +1000,16 @@ FOLLOW₂(Annotation in ProgramAnnotations) ⊇ { (LPAREN, t) : t ∈ FIRST₁(S
 
 New members: `(LPAREN, PCTL_KW)`, `(LPAREN, ADJ_KW)`, `(LPAREN, INTERLOCK_KW)`.
 
-**Intersection:**
+**Intersection:** `PCTL_KW`, `ADJ_KW` and `INTERLOCK_KW` are in `WORD` (§9.1), because `reserved_annotation_key` does not list them. The three pairs therefore join the intersection of §9.3. They are resolved as the other keywords there:
 
 ```
-{ (LPAREN, STRING), (LPAREN, NUM), (LPAREN, IDENT) }
-∩
-{ ..., (LPAREN, PCTL_KW), (LPAREN, ADJ_KW), (LPAREN, INTERLOCK_KW), ... }
+Annotation args:    (LPAREN, PCTL_KW, EQ)
+Grouped schedule:   (LPAREN, PCTL_KW, LPAREN)
 ```
 
-`PCTL_KW`, `ADJ_KW`, `INTERLOCK_KW` ∉ {`STRING`, `NUM`, `IDENT`}. No new intersection elements.
+and the same for `ADJ_KW` and `INTERLOCK_KW`.
 
-**The §9 LL(2)/LL(3) boundary is unchanged.** ∎
+**The §9 result is unchanged: LL(2) with greedy disambiguation, LL(3) without.** ∎
 
 ---
 
@@ -1008,7 +1020,7 @@ New members: `(LPAREN, PCTL_KW)`, `(LPAREN, ADJ_KW)`, `(LPAREN, INTERLOCK_KW)`.
 1. *G′* is LL(2). (Proved: §10.2–§10.4.)
 2. *G′* is not LL(1). (Inherited from *G*: the PosTail conflict of §6 persists.)
 3. *G′* introduces **zero** new LL(2) decision points. All Operant.Stateful internal decisions are LL(1).
-4. The annotation boundary (§9) is unaffected by Operant.Stateful.
+4. The result for the annotation boundary (§9) is unaffected by Operant.Stateful.
 
 The Operant.Stateful layer is a **conservative grammar extension**: it adds new alternatives with disjoint FIRST₁ sets at existing decision points, introduces only LL(1) internal structures, and does not create mixed positional/keyword argument lists. ∎
 
@@ -1031,11 +1043,11 @@ The Operant.Stateful layer is a **conservative grammar extension**: it adds new 
 
 ### The LL(2) Decision Point
 
-The core schedule grammar has **exactly one decision point** requiring 2-token lookahead (imports and module members, outside it, add two more; see §11.0):
+The core schedule grammar has **exactly one decision point** requiring 2-token lookahead (outside it, imports and module members add two more, §11.0, and the first argument of an annotation one more, §9.1):
 
 > **`PosTail` in compound schedule argument lists** (§6): After a positional schedule argument, the token `COMMA` is shared between continuation of positional arguments and transition to keyword arguments. The second token (schedule-start vs keyword-name) resolves the ambiguity.
 
-All other decision points — including all Operant.Stateful internal decisions (§10.4) — are LL(1) (§5, §7).
+All other decision points of the core schedule grammar — including all Operant.Stateful internal decisions (§10.4) — are LL(1) (§5, §7).
 
 ### Formal Statement
 
@@ -1089,7 +1101,10 @@ FIRST₁(program after annotations)         = FIRST₁(param_decl) ∪ FIRST₁(
                                                KW_SIDMAN, KW_DISCRIMAV, KW_LAG,
                                                KW_INTERPOLATE, KW_INTERP,
                                                IDENT, LPAREN, ... }
+                                             ∪ FIRST₁(core_respondent_primitive)
 ```
+
+`program` ends in `expr → annotated_schedule | core_respondent_primitive`. The first token of a core respondent primitive is one of `Pair`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential`. None of them starts a schedule (`ITI` is a keyword argument name in the operant grammar, never the start of a schedule), so this choice is LL(1). Each is a keyword distinct from the four below.
 
 The three reserved tokens `KW_EXPERIMENT`, `KW_PHASE`, `KW_PROGRESSIVE`, `KW_SHAPING` are pairwise disjoint as strings, and none overlap with any member of `FIRST₁(program after annotations)`:
 
@@ -1257,20 +1272,23 @@ No additional decision point is introduced; this is a scope-assignment consequen
 
 #### §11.8.3 experiment_decl Body
 
-**Decision:** `experiment_decl → KW_EXPERIMENT experiment_label COLON experiment_body`
+**Decision:** `experiment_decl → KW_EXPERIMENT experiment_label COLON (experiment_body | program)`
 
-After consuming `KW_EXPERIMENT`, the parser expects an `experiment_label` (dispatched by §11.7), then `COLON`, then an `experiment_body`. Each step is deterministic:
+After consuming `KW_EXPERIMENT`, the parser expects an `experiment_label` (dispatched by §11.7), then `COLON`, then an `experiment_body` or a `program`. The choice of the body is the one of §11.1 without the `paper` branch: both forms begin with `program_annotation*`, and the next token selects the form.
 
 ```
 FIRST₁(experiment_label) = { UPPER_LETTER, DIGIT }     ; per §11.7
 FIRST₁(experiment_body after annotations) = { KW_PHASE, KW_PROGRESSIVE, KW_SHAPING }
+FIRST₁(program after annotations)         as in §11.1
+
+{ KW_PHASE, KW_PROGRESSIVE, KW_SHAPING } ∩ FIRST₁(program after annotations) = ∅
 ```
 
-No alternatives at this level; sequential tokens. **Result:** LL(1). ∎
+A `program` ends at the next `KW_EXPERIMENT` or at `EOF`. Neither continues a schedule or its annotations, so the end of the body needs no further lookahead. **Result:** LL(1). ∎
 
 ### §11.9 Summary
 
-The Experiment Layer adds **7 decision points** (5 base phase/progressive + 2 from interleave), the phase/experiment label extension adds **1** (§11.7), and the Paper Layer adds **3** (§11.8), totaling **11 new decision points, all LL(1)**. The Core grammar's single LL(2) decision point (PosTail in compound arg_list, §6) is unaffected because experiment- and paper-layer productions are structurally disjoint from schedule-expression parsing — they operate at the file level, above `program`.
+The Experiment Layer adds **7 decision points** (5 base phase/progressive + 2 from interleave), the phase/experiment label extension adds **1** (§11.7), and the Paper Layer adds **3** (§11.8; the last one chooses between a phase sequence and a single program), totaling **11 new decision points, all LL(1)**. The Core grammar's single LL(2) decision point (PosTail in compound arg_list, §6) is unaffected because experiment- and paper-layer productions are structurally disjoint from schedule-expression parsing — they operate at the file level, above `program`.
 
 **Updated theorem (extends §8):**
 

@@ -39,12 +39,13 @@ from ebnf_parser import (
 # These are character-level rules that should not create child nodes.
 LEXICAL_RULES = {
     'number', 'ident', 'ws', 'time_unit', 'time_sep',
-    'string_literal', 'annotation_name',
+    'string_literal', 'annotation_name', 'annotation_key',
 }
 
 # Rules to skip entirely (handled inline or as extras)
 SKIP_RULES = {
     'reserved',  # documentation-only, not a parse rule
+    'reserved_annotation_key',  # documentation-only
     'ws',        # handled by Tree-sitter extras
 }
 

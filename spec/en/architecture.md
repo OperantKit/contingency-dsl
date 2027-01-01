@@ -528,8 +528,9 @@ Annotations appear at two scoping levels: **program-level** (session-wide defaul
 <annotation_args>      ::= <positional_form> | <keyword_only_form>
 <positional_form>      ::= <annotation_val> ("," <annotation_kv>)*
 <keyword_only_form>    ::= <annotation_kv> ("," <annotation_kv>)*
-<annotation_kv>        ::= <ident> "=" <annotation_val>
-<annotation_val>       ::= <string_literal> | <number>
+<annotation_kv>        ::= <annotation_key> "=" <annotation_val>
+<annotation_key>       ::= [a-zA-Z_][a-zA-Z0-9_]*   -- must not match <reserved_annotation_key>
+<annotation_val>       ::= <string_literal> | <time_value> | <number> | <boolean>
                          | <annotation_array>   -- structured values
                          | <annotation_object>  -- structured values
 <annotation_array>     ::= "[" (<annotation_val> ("," <annotation_val>)*)? "]"

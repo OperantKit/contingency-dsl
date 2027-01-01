@@ -32,9 +32,13 @@
 ; the file is an experiment; otherwise it is a program whose <expr>
 ; specializes per paradigm.
 ;
-; Each paradigm layer supplies its own <expr> production:
-;   - operant:    expr ::= annotated_schedule                 (operant/grammar.ebnf)
-;   - respondent: expr ::= respondent_expr                    (respondent/grammar.ebnf)
+; The paradigm layers supply the alternatives of <expr>:
+;   - operant:    annotated_schedule                          (operant/grammar.ebnf)
+;   - respondent: core_respondent_primitive                   (respondent/grammar.ebnf)
+; operant/grammar.ebnf writes them as one production. The respondent
+; extension point (extension_respondent_primitive) is not an alternative: it
+; matches any capitalized call, so whether a name is a primitive is decided by
+; the program's respondent registry, not by this grammar.
 ;
 ; The composed layer combines both by referencing the two expression
 ; productions from within its per-procedure schemas (no separate grammar
@@ -47,8 +51,8 @@ module_name   ::= [a-zA-Z_] [a-zA-Z0-9_]*
 
 program       ::= program_annotation* param_decl* binding* expr
 
-; <expr> is paradigm-specific. Operant and respondent layers each define
-; the concrete form. Extensions (per the respondent extension point and
+; <expr> is paradigm-specific: its alternatives come from the operant and
+; respondent layers. Extensions (per the respondent extension point and
 ; the operant schedule extension point) add alternatives within those
 ; layer files; the foundations layer is invariant under extension.
 
@@ -133,7 +137,7 @@ annotation_name    ::= ident                      -- resolved by program's annot
 ;   3. Keyword-only:              @session_end(rule="first", time=60min)
 ;
 ; LL(2) decision at the first argument: peek two tokens after "(":
-;   - If next is IDENT followed by "=", parse as keyword-only form.
+;   - If next is a word followed by "=", parse as keyword-only form.
 ;   - Otherwise parse as positional form (optionally followed by keywords).
 ; Semantic constraint (Phase 2): within the positional form, positional
 ; args precede keyword args (no interleaving).
@@ -141,13 +145,20 @@ annotation_name    ::= ident                      -- resolved by program's annot
 annotation_args    ::= positional_form | keyword_only_form
 positional_form    ::= annotation_val ("," annotation_kv)*
 keyword_only_form  ::= annotation_kv ("," annotation_kv)*
-annotation_kv      ::= ident "=" annotation_val
-annotation_val     ::= string_literal | time_value | number
+annotation_kv      ::= annotation_key "=" annotation_val
+annotation_key     ::= [a-zA-Z_] [a-zA-Z0-9_]*   -- must not match reserved_annotation_key
+annotation_val     ::= string_literal | time_value | number | boolean
                      | annotation_array
                      | annotation_object
 annotation_array   ::= "[" (annotation_val ("," annotation_val)*)? "]"
 annotation_object  ::= "{" (annotation_kv ("," annotation_kv)*)? "}"
 time_value         ::= number time_unit
+
+; Annotation argument names:
+;   An argument name is not an <ident>: a word that is reserved elsewhere, such
+;   as `duration`, `unit` or `mode`, is an ordinary name here, because "="
+;   always follows it. The words that stay unavailable are listed by the
+;   paradigm layer (reserved_annotation_key in operant/grammar.ebnf).
 
 ; Annotation time_value note:
 ;   Does NOT support the "-" separator (i.e., `time=60-min` is INVALID

@@ -32,7 +32,8 @@ be needed is a finding about the grammar, not something to patch here):
      boundary: the grammar builds keywords from adjacent letters (`dist`
      "F" followed by `domain` "R" gives `FR`).
   5. Reserved words. The words listed (directly or through references) by the
-     documentation rule `reserved` are excluded from `ident`.
+     documentation rule `reserved` are excluded from `ident`, and those listed
+     by `reserved_annotation_key` from `annotation_key`.
   6. Undefined references become a token that never matches, and are
      reported.
 
@@ -88,6 +89,8 @@ from contingency_dsl.extensions import ExtensionRegistry  # noqa: E402
 DSL_ROOT = Path(__file__).resolve().parent.parent
 TIMEOUT_S = 5
 RESP_ARG_LIST = "respondent__arg_list"
+# Lexical rule -> the documentation rule that lists the words it must not match.
+EXCLUDED_WORDS = {"ident": "reserved", "annotation_key": "reserved_annotation_key"}
 INTEGRATION = re.compile(r"^;\s*(\w+)\s*::=\s*\.\.\.\s*\|\s*(\w+)\s*$", re.MULTILINE)
 FENCE = re.compile(r"^```[^\n]*\n(.*?)^```", re.DOTALL | re.MULTILINE)
 
@@ -145,7 +148,7 @@ class Assembly:
     renamed: list[str]
     integrations: list[tuple[str, str, str]]  # rule, added alternative, file
     undefined: set[str]
-    reserved: set[str]
+    excluded: dict[str, set[str]]  # lexical rule -> words it must not match
 
 
 def _rename(expr: E.Expr, old: str, new: str) -> E.Expr:
@@ -197,7 +200,8 @@ def assemble() -> Assembly:
         rules[target] = E.Alternation([*alts, E.Reference(alt)])
     referenced = set().union(*(E.collect_references(x) for x in rules.values()))
     return Assembly(rules, conflicts, renamed, integrations,
-                    referenced - rules.keys(), _words(rules, "reserved", set()))
+                    referenced - rules.keys(),
+                    {n: _words(rules, doc, set()) for n, doc in EXCLUDED_WORDS.items()})
 
 
 def _words(rules: dict[str, E.Expr], name: str, seen: set[str]) -> set[str]:
@@ -229,7 +233,7 @@ def lexical_rules(rules: dict[str, E.Expr]) -> set[str]:
     """Rules with a character class (or a bare reference) whose references
     are all lexical themselves."""
     candidates = {n for n, x in rules.items()
-                  if n != "reserved" and (charclasses(x) or isinstance(x, E.Reference))}
+                  if n not in EXCLUDED_WORDS.values() and (charclasses(x) or isinstance(x, E.Reference))}
     lex: set[str] = set()
     changed = True
     while changed:
@@ -298,12 +302,12 @@ def lark_text(asm: Assembly) -> str:
     lex = {n: "T_" + n.upper() for n in lex_names}
     out = []
     for name, expr in rules.items():
-        if name in {"reserved", "ws"}:
+        if name == "ws" or name in EXCLUDED_WORDS.values():
             continue
         if name in lex_names:
             pattern = regex_of(expr, rules)
-            if name == "ident":
-                words = sorted(w for w in asm.reserved if re.fullmatch(pattern, w))
+            if asm.excluded.get(name):
+                words = sorted(w for w in asm.excluded[name] if re.fullmatch(pattern, w))
                 guard = "|".join(re.escape(w) for w in words)
                 pattern = f"(?!(?:{guard})(?![A-Za-z0-9_])){pattern}"
             out.append(f"{lex[name]}: /{pattern.replace('/', chr(92) + '/')}/")
@@ -480,7 +484,8 @@ def report(asm: Assembly, rows: list[dict[str, Any]], extras: list[str],
         print(f"  renamed   {line}")
     for target, alt, rel in asm.integrations:
         print(f"  integrate {target} |= {alt}  ({rel})")
-    print(f"  reserved words excluded from ident: {len(asm.reserved)}")
+    for name, words in asm.excluded.items():
+        print(f"  reserved words excluded from {name}: {len(words)}")
     print(f"\n== grammar conflicts (same rule name, different expression): {len(asm.conflicts)}")
     for name, fa, xa, fb, xb in asm.conflicts:
         print(f"  {name}\n    {fa}: {xa}\n    {fb}: {xb}   <- used")

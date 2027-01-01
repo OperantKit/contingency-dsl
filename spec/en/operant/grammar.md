@@ -2,7 +2,7 @@
 
 > Part of the contingency-dsl operant layer. Defines the operant-specific EBNF productions: `ScheduleExpr`, the combinator family (Conc, Alt, Conj, Chain, Tand, Mult, Mix, Overlay), modifiers (DRL, DRH, DRO, PR, Lag, Repeat), qualifiers (LH, TO, ResponseCost), and aversive schedules (Sidman, DiscriminatedAvoidance). Paradigm-neutral meta-grammar is defined in `foundations/grammar.md`. Per-schedule-class specifications live in `operant/schedules/{ratio,interval,time,differential,compound,progressive}.md`. Stateful and trial-based sublayers live under `operant/stateful/` and `operant/trial-based/`.
 
-**Companion document:** [LL(2) Formal Proof](../foundations/ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof. The operant grammar has one LL(2) decision point in the core schedule expressions (`PosTail` in compound `arg_list`); imports and module members add two more (§11.0 of the proof); all other decision points are LL(1).
+**Companion document:** [LL(2) Formal Proof](../foundations/ll2-proof.md) — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof. The operant grammar has one LL(2) decision point in the core schedule expressions (`PosTail` in compound `arg_list`); imports and module members add two more (§11.0 of the proof), and the first argument of an annotation one more (§9.1); all other decision points are LL(1).
 
 ---
 
@@ -84,7 +84,7 @@ The `<dist><domain>` prefix produces the 3×3 atomic schedule grid (FR, VR, RR, 
                   | "Mult" | "Mix"
                   | "Overlay"
 <arg_list>      ::= <positional_args> ("," <keyword_arg>)*
-<positional_args> ::= <schedule> ("," <schedule>)+
+<positional_args> ::= <annotated_schedule> ("," <annotated_schedule>)+
 <keyword_arg>   ::= <scalar_kw_arg> | <directional_kw_arg>
                   | <overlay_kw_arg> | <punish_directive>
 <scalar_kw_arg> ::= <kw_name> "=" <value>

@@ -42,12 +42,12 @@
         "type": { "const": "Annotation" },
         "keyword": { "type": "string" },
         "positional": {
-          "description": "First positional argument, if any. Accepts any AnnotationValue (string/number/array/object).",
+          "description": "First positional argument, if any. Accepts any AnnotationValue (string/number/boolean/array/object).",
           "$ref": "#/$defs/AnnotationValue"
         },
         "params": {
           "type": "object",
-          "description": "Named parameters (key=value pairs). Time values normalized to seconds. Values may be strings, numbers, arrays, or objects.",
+          "description": "Named parameters (key=value pairs). Time values normalized to seconds. Values may be strings, numbers, booleans, arrays, or objects.",
           "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
         }
       },
@@ -56,10 +56,11 @@
     },
 
     "AnnotationValue": {
-      "description": "Value of an annotation argument. Recursive: string | number | array<AnnotationValue> | object<ident, AnnotationValue>. Grammar: annotation_val (grammar.ebnf §4.7).",
+      "description": "Value of an annotation argument. Recursive: string | number | boolean | array<AnnotationValue> | object<ident, AnnotationValue>. Grammar: annotation_val (grammar.ebnf §4.7).",
       "oneOf": [
         { "type": "string" },
         { "type": "number" },
+        { "type": "boolean" },
         {
           "type": "array",
           "items": { "$ref": "#/$defs/AnnotationValue" }

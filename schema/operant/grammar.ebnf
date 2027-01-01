@@ -21,7 +21,8 @@
 ;   — FIRST₁/FIRST₂/FOLLOW₂ sets, LL(2) parse table, unambiguity proof,
 ;     stateful-layer preservation proof. The core grammar has exactly one LL(2)
 ;     decision point (PosTail in compound arg_list); import_decl and
-;     extension_call add two more (§11.0); all others are LL(1).
+;     extension_call add two more (§11.0), and the first argument of an
+;     annotation one more (§9.1); all others are LL(1).
 ;
 ; Reference: spec/en/operant/theory.md (Ferster & Skinner, 1957; Catania, 2013)
 ;
@@ -37,7 +38,12 @@
 
 ; === Top-level ===
 
-program       ::= program_annotation* param_decl* binding* annotated_schedule
+program       ::= program_annotation* param_decl* binding* expr
+
+expr          ::= annotated_schedule
+                | core_respondent_primitive    -- schema/respondent/grammar.ebnf
+; LL(1): the first token of every core_respondent_primitive (Pair, Extinction,
+; CSOnly, ...) starts no schedule.
 
 ; Program-level annotations: session-wide metadata (subjects, apparatus, temporal).
 ; Positional scoping: any "@" before the first param_decl/binding/schedule is
@@ -243,7 +249,7 @@ extension_args  ::= extension_val ("," extension_val)* ("," extension_kw_arg)*
 
 extension_kw_arg ::= member_name "=" extension_val
 
-extension_val   ::= annotation_val | annotation_array | "true" | "false" | schedule
+extension_val   ::= annotation_val | annotation_array | schedule
 
 ; === Compound schedules ===
 ;
@@ -278,7 +284,7 @@ combinator    ::= "Conc" | "Alt" | "Conj"
                 | "Mult" | "Mix"
                 | "Overlay"
 arg_list      ::= positional_args ("," keyword_arg)*
-positional_args ::= schedule ("," schedule)+   -- minimum 2 positional components
+positional_args ::= annotated_schedule ("," annotated_schedule)+   -- minimum 2 positional components
 keyword_arg   ::= scalar_kw_arg | directional_kw_arg | overlay_kw_arg | punish_directive
 scalar_kw_arg ::= kw_name "=" value
 directional_kw_arg ::= kw_name "(" dir_ref "->" dir_ref ")" "=" value
@@ -560,7 +566,9 @@ escape_kw         ::= "SafeDuration"
 ;   1. Program-level (program_annotation): appears before param_decl*.
 ;      Acts as session-wide default. Typical: @species, @strain, @n, @history,
 ;      @deprivation, @chamber, @hardware, @interface, @clock, @warmup, @algorithm.
-;   2. Schedule-level (in annotated_schedule): attached to a schedule expression.
+;   2. Schedule-level (in annotated_schedule): attached to a schedule expression,
+;      either the whole expression or one component of a compound
+;      (`Mult(VI 30-s @sd("tone"), EXT)`).
 ;      Overrides program-level for that expression. Typical: @operandum, @sd, @brief.
 ;   Some keywords (e.g. @reinforcer) may appear at either level.
 ;
@@ -586,7 +594,7 @@ category           ::= "subjects" | "apparatus" | "procedure" | "measurement"
 ;   3. Keyword-only:              @session_end(rule="first", time=60min)
 ;
 ; LL(2) decision at the first argument: peek two tokens after "(":
-;   - If next is IDENT followed by "=", parse as keyword-only form.
+;   - If next is a word followed by "=", parse as keyword-only form.
 ;   - Otherwise parse as positional form (optionally followed by keywords).
 ; Semantic constraint: within positional form, positional args precede
 ; keyword args (no interleaving).
@@ -594,14 +602,29 @@ category           ::= "subjects" | "apparatus" | "procedure" | "measurement"
 annotation_args    ::= positional_form | keyword_only_form
 positional_form    ::= annotation_val ("," annotation_kv)*
 keyword_only_form  ::= annotation_kv ("," annotation_kv)*
-annotation_kv      ::= ident "=" annotation_val
-annotation_val     ::= string_literal | time_value | number
+annotation_kv      ::= annotation_key "=" annotation_val
+annotation_key     ::= [a-zA-Z_] [a-zA-Z0-9_]*   -- must not match reserved_annotation_key
+annotation_val     ::= string_literal | time_value | number | boolean
                      | annotation_array     ; structured values
                      | annotation_object    ; structured values
 annotation_array   ::= "[" (annotation_val ("," annotation_val)*)? "]"
 annotation_object  ::= "{" (annotation_kv ("," annotation_kv)*)? "}"
 time_value         ::= number time_unit
 string_literal     ::= '"' [^"]* '"'
+
+; Words that cannot name an annotation argument. Every other word can, also one
+; that `reserved` lists (`duration`, `unit`, `mode`, `target`, ...).
+
+reserved_annotation_key ::= "let"
+                | "FR" | "VR" | "RR" | "FI" | "VI" | "RI" | "FT" | "VT" | "RT"
+                | "EXT" | "CRF"
+                | combinator
+                | "Interpolate" | "Interp"
+                | "DRL" | "DRH" | "DRO" | "PR" | "Repeat"
+                | param_name               -- LH, COD, FRCO, BO, RD and their long forms
+                | "PUNISH"
+                | "hodos" | "exponential" | "linear" | "geometric" | "fixed"
+                | "start" | "increment"
 
 ; Annotation time_value disambiguation:
 ;   Reuses the same LL(2) strategy as the core `value` production (line 73):
@@ -630,6 +653,7 @@ string_literal     ::= '"' [^"]* '"'
 ;   LL(1) decision: the first token distinguishes each alternative:
 ;     string_literal    → '"'
 ;     number/time_value → [0-9]   (existing LL(2) for time_value)
+;     boolean           → "true" | "false"
 ;     annotation_array  → '['
 ;     annotation_object → '{'
 ;   All tokens disjoint; parsing remains LL(1) deterministic.
@@ -639,7 +663,7 @@ string_literal     ::= '"' [^"]* '"'
 ;
 ;   AST representation:
 ;     annotation_array  → ordered list of annotation_val values
-;     annotation_object → map from ident to annotation_val
+;     annotation_object → map from annotation_key to annotation_val
 ;
 ;   Backward compat: the legacy type identifier "array_of_string" in schema
 ;   format is retained as an alias for "array<string>". Schemas using
@@ -746,7 +770,7 @@ module_name     ::= [a-zA-Z_] [a-zA-Z0-9_]*  -- not a name of the standard langu
 
 paper           ::= program_annotation* experiment_decl+
 
-experiment_decl ::= "experiment" experiment_label ":" experiment_body
+experiment_decl ::= "experiment" experiment_label ":" (experiment_body | program)
 
 experiment_label ::= upper_ident | digit_ident
                     -- "Experiment1", "1", "2a", "3_pilot" (JEAB convention)

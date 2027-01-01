@@ -293,6 +293,7 @@ correspond to the DSL grammar's `annotation_val` production
 | `"number"` | `3.14` | JSON number | `number` |
 | `"integer"` | `42` | JSON integer | `number` (semantic: no decimal point) |
 | `"time_value"` | `60min`, `30s`, `2000ms` | JSON number (normalized to seconds) | `time_value` → `number time_unit` |
+| `"boolean"` | `true`, `false` | JSON boolean | `boolean` |
 | `"object"` | `{key1=val1, key2=val2}` | JSON object | `annotation_object` |
 | `"array<T>"` | `[val1, val2, ...]` | JSON array | `annotation_array` |
 
@@ -312,7 +313,7 @@ T may be any type identifier in this vocabulary, including `object`:
 - `array<object>` — array of objects (e.g., `[{role="probe", count=15}, ...]`)
 
 **`object`** — unordered map from identifier to value. Keys follow the
-`ident` production (alphanumeric with underscores). Values are any
+`annotation_key` production (alphanumeric with underscores). Values are any
 `annotation_val`, enabling arbitrary nesting.
 
 **Legacy alias:** the type identifier `"array_of_string"` is retained
@@ -356,13 +357,13 @@ specification in lockstep with `grammar.ebnf`.
 **Supported:**
 - Arrays of any type via `array<T>` (§7.0)
 - Nested objects via `object` (§7.0)
+- Boolean literals (`true` / `false`) via `boolean`
 
 **Not yet supported** in `annotation_val`:
 - Schedule expression references (integer index or identifier ref only
   supported at validator level, not as a first-class type)
-- Boolean literals (`true` / `false`)
 
-If these become necessary, they require a grammar extension to
+If this becomes necessary, it requires a grammar extension to
 `annotation_val` (additive, per design-philosophy §8.1) and a
 corresponding type identifier in this specification.
 
@@ -511,7 +512,8 @@ grammar.ebnf defines the syntactic form of annotations as:
 
 ```ebnf
 annotation       ::= "@" annotation_name ("(" annotation_args ")")?
-annotation_val   ::= string_literal | time_value | number
+annotation_val   ::= string_literal | time_value | number | boolean
+                   | annotation_array | annotation_object
 ```
 
 This specification defines **what `annotation_name` values exist** and

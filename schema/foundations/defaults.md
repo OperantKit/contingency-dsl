@@ -63,11 +63,12 @@ phase-specific schemas live in the respective layer directories.
 
 ## LL(2) property
 
-The foundations grammar is LL(1) at every decision point. The sole LL(2)
-decision point in the entire DSL (the `PosTail` disambiguation inside
-operant compound `arg_list`) is local to the operant layer and is proved
-in `spec/en/foundations/ll2-proof.md`. Foundations-level productions
-never require more than one token of lookahead.
+Two decision points of the foundations grammar need a second token: an
+import at the head of a file, and the first argument of an annotation (a
+word followed by `=` is the name of an argument). All others are LL(1). The
+LL(2) decision point of the core schedule expressions (the `PosTail`
+disambiguation inside operant compound `arg_list`) is local to the operant
+layer. The proofs are in `spec/en/foundations/ll2-proof.md`.
 
 ## References
 

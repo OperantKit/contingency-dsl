@@ -50,11 +50,12 @@ TERMINAL_RULES = {
 }
 
 # Rules to promote from parser to terminal (contain regex patterns)
-PROMOTE_TO_TERMINAL = {'upper_ident', 'annotation_name'}
+PROMOTE_TO_TERMINAL = {'upper_ident', 'annotation_name', 'annotation_key'}
 
 # Rules to skip entirely in output
 SKIP_RULES = {
     'reserved',  # documentation-only
+    'reserved_annotation_key',  # documentation-only
     'ws',        # Langium handles whitespace via hidden terminal
 }
 
