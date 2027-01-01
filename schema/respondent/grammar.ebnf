@@ -58,6 +58,12 @@ core_respondent_primitive ::= pair_expr
 
 ; --- Pair primitives (R1–R4) ---
 ;
+; cs_expr is the CS of a primitive that presents one CS per trial: the
+; Pair.* modes, Extinction, and CSOnly. It is a stimulus reference or a
+; Compound (R11), whose elements together are that one CS. The elements of
+; a cs_list are cs_ref, so a Compound does not nest. TrulyRandom,
+; ExplicitlyUnpaired, and Differential take cs_ref.
+;
 ; Pair.ForwardDelay(cs, us, isi, cs_duration) — CS onset → CS continues
 ;   → US onset; CS and US temporally overlap (Pavlov, 1927).
 ; Pair.ForwardTrace(cs, us, trace_interval) — CS offset → trace gap → US
@@ -73,19 +79,20 @@ pair_mode        ::= "ForwardDelay"
                    | "Simultaneous"
                    | "Backward"
 pair_args        ::= pair_positional ("," pair_kw)*
-pair_positional  ::= cs_ref "," us_ref
-                   | us_ref "," cs_ref         -- Backward only
+pair_positional  ::= cs_expr "," us_ref
+                   | us_ref "," cs_expr        -- Backward only
 pair_kw          ::= "isi" "=" value
                    | "cs_duration" "=" value
                    | "trace_interval" "=" value
+cs_expr          ::= cs_ref | compound_expr
 cs_ref           ::= ident | string_literal
 us_ref           ::= ident | string_literal
 
 ; --- Elementary single-stimulus primitives (R5–R7) ---
 
-extinction_expr  ::= "Extinction" "(" cs_ref ")"
-cs_only_expr     ::= "CSOnly" "(" cs_ref "," "trials" "=" number ")"
-                   | "CSOnly" "(" cs_ref "," number ")"
+extinction_expr  ::= "Extinction" "(" cs_expr ")"
+cs_only_expr     ::= "CSOnly" "(" cs_expr "," "trials" "=" number ")"
+                   | "CSOnly" "(" cs_expr "," number ")"
 us_only_expr     ::= "USOnly" "(" us_ref "," "trials" "=" number ")"
                    | "USOnly" "(" us_ref "," number ")"
 
@@ -210,4 +217,6 @@ reserved_respondent ::= "Pair" | "ForwardDelay" | "ForwardTrace"
 ;   distinguishable by its first token: Pair, Extinction, CSOnly,
 ;   USOnly, Contingency, TrulyRandom, ExplicitlyUnpaired, Compound,
 ;   Serial, ITI, Differential, or an <ident_upper> not matching any of
-;   the above (extension).
+;   the above (extension). The two alternatives of <cs_expr> are also
+;   LL(1): a Compound begins with the reserved word Compound, which is
+;   never an <ident>, and a <cs_ref> begins with an <ident> or a string.

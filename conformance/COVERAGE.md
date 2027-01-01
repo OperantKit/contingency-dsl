@@ -20,12 +20,12 @@ implementation checklist, prevents test duplication, and exposes untested paths.
 | **Operant** | 19 | 555 | ✅ Primary coverage |
 | **Operant-Stateful** | 4 | 92 | ✅ Full coverage |
 | **Operant-Trial-Based** | 3 | 121 | ✅ Full coverage |
-| **Respondent** | 7 | 34 | ✅ Full coverage |
+| **Respondent** | 8 | 46 | ✅ Full coverage |
 | **Composed** | 3 | 3 | ✅ Full coverage |
 | **Experiment** | 6 | 97 | ✅ Full coverage |
 | **Annotations** | 13 | 275 | ✅ Full coverage (incl. respondent-annotator extension stub) |
 | **Representations (T-τ)** | 5 | 42 | ✅ Full coverage |
-| **Total** | **60** | **1219** | |
+| **Total** | **61** | **1231** | |
 
 ---
 

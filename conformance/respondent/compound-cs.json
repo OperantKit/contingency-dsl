@@ -1,0 +1,185 @@
+[
+  {
+    "id": "compound_cs_forward_delay",
+    "description": "R1 with a compound CS (R11). The elements are kept as a list in the AST.",
+    "input": "Pair.ForwardDelay(Compound(cs_list=[tone, light]), shock, isi=10s, cs_duration=15s)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "PairForwardDelay",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light"],
+          "mode": "Simultaneous"
+        },
+        "us": "shock",
+        "isi": { "value": 10.0, "unit": "s" },
+        "cs_duration": { "value": 15.0, "unit": "s" }
+      }
+    }
+  },
+  {
+    "id": "compound_cs_forward_delay_explicit_mode",
+    "description": "R1 with a compound CS whose mode is written out. Same AST as the default mode.",
+    "input": "Pair.ForwardDelay(Compound(cs_list=[tone, light], mode=Simultaneous), shock, isi=10s, cs_duration=15s)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "PairForwardDelay",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light"],
+          "mode": "Simultaneous"
+        },
+        "us": "shock",
+        "isi": { "value": 10.0, "unit": "s" },
+        "cs_duration": { "value": 15.0, "unit": "s" }
+      }
+    }
+  },
+  {
+    "id": "compound_cs_forward_trace",
+    "description": "R2 with a compound CS of three elements.",
+    "input": "Pair.ForwardTrace(Compound(cs_list=[tone, light, clicker]), food, trace_interval=5s)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "PairForwardTrace",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light", "clicker"],
+          "mode": "Simultaneous"
+        },
+        "us": "food",
+        "trace_interval": { "value": 5.0, "unit": "s" }
+      }
+    }
+  },
+  {
+    "id": "compound_cs_simultaneous",
+    "description": "R3 with a compound CS whose elements are string labels.",
+    "input": "Pair.Simultaneous(Compound(cs_list=[\"1-kHz tone\", \"red light\"]), airpuff)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "PairSimultaneous",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["1-kHz tone", "red light"],
+          "mode": "Simultaneous"
+        },
+        "us": "airpuff"
+      }
+    }
+  },
+  {
+    "id": "compound_cs_backward",
+    "description": "R4 with a compound CS. The US comes first, so the compound is the second argument.",
+    "input": "Pair.Backward(shock, Compound(cs_list=[tone, light]), isi=2s)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "PairBackward",
+        "us": "shock",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light"],
+          "mode": "Simultaneous"
+        },
+        "isi": { "value": 2.0, "unit": "s" }
+      }
+    }
+  },
+  {
+    "id": "compound_cs_extinction",
+    "description": "R5. Extinction of a compound CS.",
+    "input": "Extinction(Compound(cs_list=[tone, light]))",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "Extinction",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light"],
+          "mode": "Simultaneous"
+        }
+      }
+    }
+  },
+  {
+    "id": "compound_cs_only",
+    "description": "R6. A compound CS presented alone.",
+    "input": "CSOnly(Compound(cs_list=[tone, light]), trials=8)",
+    "expected": {
+      "type": "Program",
+      "param_decls": [],
+      "bindings": [],
+      "schedule": {
+        "type": "CSOnly",
+        "cs": {
+          "type": "Compound",
+          "cs_list": ["tone", "light"],
+          "mode": "Simultaneous"
+        },
+        "trials": 8
+      }
+    }
+  },
+  {
+    "id": "error_compound_cs_nested",
+    "description": "The elements of a Compound are stimulus references; a Compound does not nest.",
+    "input": "Extinction(Compound(cs_list=[Compound(cs_list=[tone, light]), clicker]))",
+    "error": {
+      "type": "ParseError",
+      "code": "PARSE_ERROR"
+    }
+  },
+  {
+    "id": "error_compound_as_us",
+    "description": "The US is a stimulus reference, not a Compound.",
+    "input": "Pair.Simultaneous(tone, Compound(cs_list=[shock, airpuff]))",
+    "error": {
+      "type": "ParseError",
+      "code": "PARSE_ERROR"
+    }
+  },
+  {
+    "id": "error_compound_cs_truly_random",
+    "description": "TrulyRandom takes a stimulus reference as its CS.",
+    "input": "TrulyRandom(Compound(cs_list=[tone, light]), shock)",
+    "error": {
+      "type": "ParseError",
+      "code": "PARSE_ERROR"
+    }
+  },
+  {
+    "id": "error_compound_cs_explicitly_unpaired",
+    "description": "ExplicitlyUnpaired takes a stimulus reference as its CS.",
+    "input": "ExplicitlyUnpaired(Compound(cs_list=[tone, light]), shock, min_separation=30s)",
+    "error": {
+      "type": "ParseError",
+      "code": "PARSE_ERROR"
+    }
+  },
+  {
+    "id": "error_compound_cs_differential",
+    "description": "Differential takes stimulus references. An element contrasted with a compound that contains it is a feature-negative arrangement (Tier B).",
+    "input": "Differential(cs_positive=tone, cs_negative=Compound(cs_list=[tone, light]), us=shock)",
+    "error": {
+      "type": "ParseError",
+      "code": "PARSE_ERROR"
+    }
+  }
+]

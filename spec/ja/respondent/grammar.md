@@ -54,11 +54,12 @@
                             | "Simultaneous"
                             | "Backward"
 <pair_args>               ::= <pair_positional> ("," <pair_kw>)*
-<pair_positional>         ::= <cs_ref> "," <us_ref>
-                            | <us_ref> "," <cs_ref>     -- Backward のみ
+<pair_positional>         ::= <cs_expr> "," <us_ref>
+                            | <us_ref> "," <cs_expr>    -- Backward のみ
 <pair_kw>                 ::= "isi" "=" <value>
                             | "cs_duration" "=" <value>
                             | "trace_interval" "=" <value>
+<cs_expr>                 ::= <cs_ref> | <compound_expr>
 <cs_ref>                  ::= <ident> | <string_literal>
 <us_ref>                  ::= <ident> | <string_literal>
 ```
@@ -69,14 +70,16 @@
 - `Pair.Simultaneous(cs, us)` — CS onset = US onset。
 - `Pair.Backward(us, cs, isi)` — US onset → US offset → CS onset。US 参照が先に出現し、標準手続きの時間的順序に一致する。
 
+`<cs_expr>` は、1 試行に 1 つの CS を呈示するプリミティブの CS である: ここでの `Pair.*` の各モードと、§2.2 の `Extinction`・`CSOnly`。刺激参照、または `Compound` (§2.4) であり、`Compound` の要素は全体で 1 つの CS をなす。`<cs_list>` の要素は `<cs_ref>` なので、`Compound` は入れ子にならない。`TrulyRandom`、`ExplicitlyUnpaired`、`Differential` は `<cs_ref>` を取る。
+
 モードごとのキーワード引数の合法性 (例: `trace_interval` は `ForwardTrace` でのみ有効) は、文法レベルではなく Phase 2 (`foundations/grammar.md §4`) で意味的に強制される。
 
 ### 2.2 初等単一刺激プリミティブ (R5〜R7)
 
 ```bnf
-<extinction_expr>         ::= "Extinction" "(" <cs_ref> ")"
-<cs_only_expr>            ::= "CSOnly" "(" <cs_ref> "," "trials" "=" <number> ")"
-                            | "CSOnly" "(" <cs_ref> "," <number> ")"
+<extinction_expr>         ::= "Extinction" "(" <cs_expr> ")"
+<cs_only_expr>            ::= "CSOnly" "(" <cs_expr> "," "trials" "=" <number> ")"
+                            | "CSOnly" "(" <cs_expr> "," <number> ")"
 <us_only_expr>            ::= "USOnly" "(" <us_ref> "," "trials" "=" <number> ")"
                             | "USOnly" "(" <us_ref> "," <number> ")"
 ```
@@ -186,7 +189,7 @@
 
 **命題 (非 TC).** レスポンデント層はチューリング完全ではない。各 Tier A プリミティブは、パラメータが解析時に決定されるリテラル値である有限で宣言的な手続きを規定する。どのプリミティブも文法レベルでランタイム反復・再帰・状態依存分岐を許容しない。レスポンデント拡張ポイント (§4) は意味的評価でランタイム状態を消費しうるが、拡張機構自体はレスポンデント文法に TC 能力を加えない。
 
-**命題 (LL(2) 適合).** レスポンデント文法は、`foundations/ll2-proof.md` で既に解析された以外の新たな LL(2) 決定点を導入しない。すべての `<respondent_expr>` 代替は先頭トークンで区別可能である (LL(1)): `Pair`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential`、または上記いずれにも一致しない `<ident_upper>` (拡張)。
+**命題 (LL(2) 適合).** レスポンデント文法は、`foundations/ll2-proof.md` で既に解析された以外の新たな LL(2) 決定点を導入しない。すべての `<respondent_expr>` 代替は先頭トークンで区別可能である (LL(1)): `Pair`, `Extinction`, `CSOnly`, `USOnly`, `Contingency`, `TrulyRandom`, `ExplicitlyUnpaired`, `Compound`, `Serial`, `ITI`, `Differential`、または上記いずれにも一致しない `<ident_upper>` (拡張)。`<cs_expr>` の 2 つの代替も LL(1) である: `Compound` は予約語 `Compound` で始まり、これは `<ident>` にならない。`<cs_ref>` は `<ident>` または文字列リテラルで始まる。
 
 これら 3 つの性質は合成層の前提条件である。合成層はレスポンデントとオペラントの式を組み合わせる。いずれかの構成要素が TC であれば、合成層も TC を継承することになり、design-philosophy §2 (基盤 + オペラント + レスポンデント + 合成は非 TC であり続ける) に反する。
 
@@ -217,6 +220,12 @@ Compound([tone, light])                           -- デフォルトは mode=Sim
 Compound([tone, light], mode=Simultaneous)        -- 明示
 Serial([light, tone], isi=3-s)
 ITI(exponential, mean=60-s)
+
+-- 合成 CS の対提示、消去、単独呈示
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Pair.Backward(shock, Compound([tone, light]), isi=2-s)
+Extinction(Compound([tone, light]))
+CSOnly(Compound([tone, light]), trials=8)
 
 -- 分化条件づけ
 Differential(tone_plus, tone_minus, shock)        -- 完全形

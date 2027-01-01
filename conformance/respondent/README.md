@@ -22,6 +22,7 @@ Tier A primitive fixtures are populated:
 | `elementary.json` | Extinction, CSOnly, USOnly, ITI, Compound, Serial, Differential |
 | `contingency-controls.json` | Contingency(p_us_given_cs, p_us_given_no_cs), TrulyRandom, ExplicitlyUnpaired |
 | `compound-stimulus.json` | Compound and Serial CS lists with mode variants |
+| `compound-cs.json` | `Compound` as the CS of Pair.*, Extinction, and CSOnly; positions where it is a parse error |
 | `autoshape.json` | Autoshaping (Brown & Jenkins, 1968): CS→US forward-delay pairing |
 | `omission.json` | Omission (Williams & Williams, 1969): CS→US pairing with response-contingent US cancellation via `@omission` |
 
