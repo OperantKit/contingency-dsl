@@ -329,6 +329,14 @@ ITI(exponential, mean=60-s)                   -- structural intertrial interval
 ITI(fixed, mean=30-s)
 ```
 
+A `Compound` can also be the CS of `Pair.*`, `Extinction`, and `CSOnly`. Its elements are then presented together as the one CS of each trial.
+
+```
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Extinction(Compound([tone, light]))
+CSOnly(Compound([tone, light]), trials=8)
+```
+
 The `ITI(distribution, mean)` primitive is the structural declaration; the separate `@iti(distribution, mean, jitter)` annotation adds jitter metadata (see [annotations.md](annotations.md)).
 
 ### Differential conditioning (R14)

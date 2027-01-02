@@ -328,6 +328,14 @@ ITI(exponential, mean=60-s)                   -- 構造的試行間間隔
 ITI(fixed, mean=30-s)
 ```
 
+`Compound` は、`Pair.*`・`Extinction`・`CSOnly` の CS にも書ける。このとき、要素は各試行の 1 つの CS として同時に提示される。
+
+```
+Pair.ForwardDelay(Compound([tone, light]), shock, isi=10-s, cs_duration=15-s)
+Extinction(Compound([tone, light]))
+CSOnly(Compound([tone, light]), trials=8)
+```
+
 `ITI(distribution, mean)` primitive は構造的宣言であり、別途 `@iti(distribution, mean, jitter)` 注釈でジッター情報を付与できる ([annotations.md](annotations.md) 参照)。
 
 ### 差別条件づけ (R14)
