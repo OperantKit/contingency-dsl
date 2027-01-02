@@ -52,7 +52,7 @@ Usage:
     python scripts/grammar_diff.py                 # tables and mismatches
     python scripts/grammar_diff.py --dump-lark     # print the generated grammar
     python scripts/grammar_diff.py --json rows.json
-    python scripts/grammar_diff.py --extra "rs=contingency-dsl-rs check -"
+    python scripts/grammar_diff.py --extra "rs=contingency-dsl check -"
         (an extra parser: one input on stdin, exit status 0 = accept)
 
 Exit status: 0 when the comparison ran (mismatches are reported, not fatal);
